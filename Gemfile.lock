@@ -272,7 +272,8 @@ GEM
     pp (0.6.4)
       prettyprint
     prettyprint (0.2.1)
-    prism (2.1.0)
+    prism (2.1.0-x86_64-darwin)
+    prism (2.1.0-x86_64-linux-gnu)
     pry (0.14.2)
       coderay (~> 1.1)
       method_source (~> 1.0)
@@ -444,6 +445,7 @@ GEM
 
 PLATFORMS
   x86_64-darwin-21
+  x86_64-darwin-25
   x86_64-linux
 
 DEPENDENCIES
@@ -481,7 +483,7 @@ DEPENDENCIES
   webmock
 
 RUBY VERSION
-   ruby 3.2.0p0
+   ruby 3.4.13p195
 
 BUNDLED WITH
    2.4.1
