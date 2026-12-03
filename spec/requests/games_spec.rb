@@ -6,7 +6,7 @@ describe GamesController, type: :request do
     @user = FactoryBot.create(:user)
     sign_in @user
     dummy_b64 = Base64.strict_encode64(File.read('public/images/test_image.jpg'))
-    stub_request(:post, ENV.fetch('AZURE_OPENAI_ENDPOINT'))
+    stub_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT'))
       .to_return(
         status: 200,
         body: { created: Time.now.to_i, data: [{ b64_json: dummy_b64 }] }.to_json,
