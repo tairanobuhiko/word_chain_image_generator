@@ -8,7 +8,7 @@ RSpec.describe '画像生成の開始', type: :system do
     driven_by(:selenium_chrome_headless)
 
     dummy_b64 = Base64.strict_encode64(File.read('public/images/test_image.jpg'))
-    stub_request(:post, ENV.fetch('AZURE_OPENAI_ENDPOINT'))
+    stub_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT'))
       .to_return(
         status: 200,
         body: { created: Time.now.to_i, data: [{ b64_json: dummy_b64 }] }.to_json,

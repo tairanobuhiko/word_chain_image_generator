@@ -2,7 +2,7 @@ require 'rails_helper'
 require 'webmock/rspec'
 
 RSpec.describe GptImageService do
-  let(:endpoint) { ENV.fetch('AZURE_OPENAI_ENDPOINT') }
+  let(:endpoint) { ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT') }
 
   context 'API が画像データを返した場合' do
     it '画像のバイト列とステータスコード200を返す' do

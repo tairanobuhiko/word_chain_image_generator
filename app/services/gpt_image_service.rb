@@ -2,9 +2,9 @@ require 'httparty'
 require 'base64'
 
 class GptImageService
-  ENDPOINT = ENV.fetch('AZURE_OPENAI_ENDPOINT')
+  ENDPOINT = ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT')
   HEADERS = {
-    'api-key' => ENV.fetch('AZURE_OPENAI_API_KEY'),
+    'api-key' => ENV.fetch('AZURE_OPENAI_IMAGE_API_KEY'),
     'Content-Type' => 'application/json'
   }.freeze
   TIMEOUT_SECONDS = 120
