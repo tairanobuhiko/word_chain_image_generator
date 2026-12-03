@@ -21,9 +21,15 @@ class GptImageService
     begin
       response = HTTParty.post(ENDPOINT, body: payload.to_json, headers: HEADERS, timeout: TIMEOUT_SECONDS)
       if response.code == 200
-        b64_data = response.parsed_response['data'][0]['b64_json']
-        image_bytes = Base64.decode64(b64_data)
-        [image_bytes, response.code]
+        data = response.parsed_response.is_a?(Hash) ? response.parsed_response['data'] : nil
+        if data.is_a?(Array) && data.first.is_a?(Hash) && data.first['b64_json']
+          image_bytes = Base64.decode64(data.first['b64_json'])
+          [image_bytes, response.code]
+        else
+          # API が 200 で返したがレスポンス構造が想定と異なる（コンテンツフィルタ等）
+          Rails.logger.error("GPT-Image: 200 だが想定外のレスポンス: #{response.body.to_s[0, 500]}")
+          ['', 500]
+        end
       elsif response.code == 429
         Rails.logger.warn('GPT-Image 1.5 のレート制限に達しました。')
         ['', response.code]
@@ -35,7 +41,7 @@ class GptImageService
       Rails.logger.error("GPT-Image API エラー: #{e.message}")
       ['', 500]
     rescue StandardError => e
-      Rails.logger.error("GPT-Image 予期しないエラー: #{e.message}")
+      Rails.logger.error("GPT-Image 予期しないエラー: #{e.class}: #{e.message}")
       ['', 500]
     end
   end
