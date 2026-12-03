@@ -45,10 +45,23 @@ Capybara.register_driver :selenium_chrome_headless do |app|
 end
 
 Capybara.javascript_driver = :selenium_chrome_headless
+Capybara.default_max_wait_time = 5 # ページ全体の文字の読み取りに1秒ほどかかり、既定の2秒ではメニュー表示後の確認が間に合わないため
+
+# Capybara 3.40.0 はテストごとのリセットで origin: '*' を指定してブラウザの記録を消すが、最近の Chrome はこれを拒否する
+# テスト用サーバーの origin を指定して消すように差し替える
+require 'capybara/selenium/driver'
+module ChromeStorageClearPatch
+  def execute_cdp(cmd, params = {})
+    server = Capybara.current_session.server
+    params = params.merge(origin: server.base_url) if cmd == 'Storage.clearDataForOrigin' && params[:origin] == '*' && server
+    super
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeStorageClearPatch)
 
 RSpec.configure do |config|
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
-  config.fixture_path = "#{::Rails.root}/spec/fixtures"
+  config.fixture_paths = ["#{::Rails.root}/spec/fixtures"]
 
   # If you're not using ActiveRecord, or you'd prefer not to run each of your
   # examples within a transaction, remove the following line or assign false
