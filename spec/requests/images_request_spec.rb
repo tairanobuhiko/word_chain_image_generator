@@ -57,5 +57,24 @@ RSpec.describe 'Images', type: :request do
         delete image_path(@image), headers: { 'HTTP_REFERER' => image_path(@image) }
       end.to change(ImageGenerate, :count).by(-1)
     end
+    it 'ログアウト状態では画像が削除されない' do
+      sign_out @image.user
+      expect do
+        delete image_path(@image), headers: { 'HTTP_REFERER' => image_path(@image) }
+      end.not_to change(ImageGenerate, :count)
+    end
+    it '持ち主ではないユーザーでは画像が削除されない' do
+      sign_in FactoryBot.create(:user)
+      expect do
+        delete image_path(@image), headers: { 'HTTP_REFERER' => image_path(@image) }
+      end.not_to change(ImageGenerate, :count)
+      expect(response.status).to eq(403)
+    end
+    it '管理者は他人の画像を削除できる' do
+      sign_in FactoryBot.create(:user, id: 1)
+      expect do
+        delete image_path(@image), headers: { 'HTTP_REFERER' => image_path(@image) }
+      end.to change(ImageGenerate, :count).by(-1)
+    end
   end
 end
