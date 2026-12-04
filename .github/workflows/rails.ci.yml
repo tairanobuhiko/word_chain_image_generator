@@ -76,4 +76,5 @@ jobs:
         bundle exec rspec spec/system/word_chains_spec.rb
         bundle exec rspec spec/requests/users_request_spec.rb
         bundle exec rspec spec/models/user_spec.rb
-        bundle exec rspec spec/system/users_spec.rb        
+        bundle exec rspec spec/system/users_spec.rb
+        bundle exec rspec spec/system/gallery_layout_spec.rb
