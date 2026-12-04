@@ -607,6 +607,9 @@ function setupGameListeners() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        // ほかのサイトからの送信と区別するため、CSRF トークンを付ける（確認を切ったテスト環境では meta タグがない）
+        "X-CSRF-Token":
+          document.querySelector('meta[name="csrf-token"]')?.content ?? "",
       },
       body: JSON.stringify({ words: shareWords }),
     })

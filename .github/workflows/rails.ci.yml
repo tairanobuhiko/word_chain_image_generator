@@ -67,6 +67,7 @@ jobs:
       run: |
         bundle exec rspec spec/models/image_generate_spec.rb
         bundle exec rspec spec/requests/games_spec.rb
+        bundle exec rspec spec/services/word_filter_service_spec.rb
         bundle exec rspec spec/requests/images_request_spec.rb
         bundle exec rspec spec/system/image_generates_spec.rb
         bundle exec rspec spec/system/image_generate_double_request_spec.rb
