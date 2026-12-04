@@ -69,6 +69,8 @@ body::before {
 .button-container {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap; /* スマホ幅ではボタンを折り返す */
+  gap: 10px;
 }
 
 #word-container {
@@ -972,4 +974,62 @@ button {
   font-size: small;
   border-radius: 5px;
   padding: 5px;
+}
+
+/* ゲーム画面のボタン（画像生成・ダウンロード・共有・もういちど）。ソフトキーボードのキーには付けない */
+.game-button {
+  min-height: 44px; /* 指で押しやすい高さ */
+  margin: 0;
+  padding: 0 22px;
+  border: 2px solid #f9a8d4;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  color: #be185d;
+  font-family: "Zen Maru Gothic", serif;
+  font-size: 15px;
+  font-weight: bold;
+  white-space: nowrap; /* 「もうい / ちど」のような途中の折り返しを防ぐ */
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(219, 39, 119, 0.15);
+  transition: background-color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+
+.game-button:hover {
+  background-color: #fdf2f8;
+  box-shadow: 0 4px 10px rgba(219, 39, 119, 0.25);
+}
+
+.game-button:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 3px rgba(219, 39, 119, 0.2);
+}
+
+.game-button:focus-visible {
+  outline: 3px solid #f472b6;
+  outline-offset: 2px;
+}
+
+/* 一番押してほしいボタン（画像生成） */
+.game-button--primary {
+  border-color: #db2777;
+  background-color: #db2777;
+  color: #ffffff;
+}
+
+.game-button--primary:hover {
+  background-color: #be185d;
+}
+
+/* 押せないとき（単語が 5 つ未満、生成中、生成済み） */
+.game-button:disabled {
+  border-color: #e5e7eb;
+  background-color: #f3f4f6;
+  color: #9ca3af;
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+#game-over-content .game-button {
+  margin: 12px 4px 0;
 }
