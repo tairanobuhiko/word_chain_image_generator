@@ -16,6 +16,27 @@ RSpec.describe '画像生成の開始', type: :system do
       )
   end
 
+  context 'CSRF の確認が有効な場合' do
+    around do |example|
+      ActionController::Base.allow_forgery_protection = true
+      example.run
+    ensure
+      ActionController::Base.allow_forgery_protection = false
+    end
+
+    it '画面からは今までどおり画像生成できる' do
+      visit root_path
+      find('#close-how-to-play-icon').click
+      %w[りす スイカ カエル ルビー ビール].each do |word|
+        fill_in 'typing-input', with: word
+        click_on('return')
+      end
+      click_on('画像生成')
+      expect(page).to have_content('画像をダウンロード', wait: 180)
+      expect(ImageGenerate.count).to eq(1)
+    end
+  end
+
   context '画像生成をリクエストできる場合' do
     it '単語が5つ以上登録されていれば画像生成リクエストができる' do
       visit root_path

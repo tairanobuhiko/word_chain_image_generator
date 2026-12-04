@@ -10,10 +10,10 @@ class WordFilterService
       JSON.parse(response.body)['filteredWords']
     else
       puts "HTTP Error: #{response.code} #{response.message}"
-      words # エラーの場合は入力された単語リストをそのまま返す
+      nil # チェックできなかったときは、不適切な単語を通さないように nil を返す
     end
   rescue StandardError => e
     puts "Error filtering words: #{e.message}"
-    words # 通信エラーの場合も入力された単語リストをそのまま返す
+    nil # 通信エラーの場合も nil を返す
   end
 end

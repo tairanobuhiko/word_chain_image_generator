@@ -1,14 +1,16 @@
 class GamesController < ApplicationController
-  skip_before_action :verify_authenticity_token, only: [:create]
+  MAX_WORDS = 50
+  MAX_WORD_LENGTH = 20
+  KANA_WORD = /\A[ぁ-ゖァ-ヺー]+\z/ # ひらがな・カタカナ・長音記号
+
+  before_action :check_words, only: [:create]
+
   def index
   end
 
   def create
     words = params[:words]
-    filtered_words = WordFilterService.filter_words(words)
-    return render json: { error: '画像生成エラー:<br>不適切な単語が含まれています' }, status: 406 if words.length != filtered_words.length
-
-    translated_words = TranslationService.translate(filtered_words.join(','))
+    translated_words = TranslationService.translate(@filtered_words.join(','))
     filename = translated_words.clone
     puts filename
     image_bytes, http_status, generate_model = generate_image(translated_words)
@@ -52,6 +54,29 @@ class GamesController < ApplicationController
   end
 
   private
+
+  # 画像生成の前に単語を確かめる。だめなときは、ここでエラーを返して create に進まない
+  def check_words
+    words = params[:words]
+    return render_word_error('単語が正しくありません', :bad_request) unless valid_words?(words)
+
+    @filtered_words = WordFilterService.filter_words(words)
+    if @filtered_words.nil?
+      render_word_error('単語のチェックができませんでした。時間をおいてもう一度試してね', :service_unavailable)
+    elsif words.length != @filtered_words.length
+      render_word_error('不適切な単語が含まれています', :not_acceptable)
+    end
+  end
+
+  def render_word_error(message, status)
+    render json: { error: "画像生成エラー:<br>#{message}" }, status:
+  end
+
+  def valid_words?(words)
+    words.is_a?(Array) &&
+      words.length.between?(1, MAX_WORDS) &&
+      words.all? { |word| word.is_a?(String) && word.length <= MAX_WORD_LENGTH && word.match?(KANA_WORD) }
+  end
 
   def generate_image(translated_words)
     generate_model = 'gpt-image-1.5'
