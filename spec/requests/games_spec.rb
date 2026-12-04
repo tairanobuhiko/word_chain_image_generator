@@ -28,6 +28,28 @@ describe GamesController, type: :request do
       expect(response.status).to eq 200
     end
 
+    context 'ログインしていない場合' do
+      before do
+        sign_out @user
+        allow(WordFilterService).to receive(:filter_words) { |words| words }
+        allow(TranslationService).to receive(:translate).and_return('squirrel')
+      end
+
+      it 'ゲストのメールアドレスのユーザーに保存される' do
+        guest = FactoryBot.create(:user, :guest)
+        post games_create_path, params: { words: %w[りす すいか] }
+        expect(response.status).to eq 200
+        expect(ImageGenerate.last.user).to eq guest
+      end
+
+      it 'ゲストのユーザーがいないときは、Azure を呼ばずにエラーにする' do
+        post games_create_path, params: { words: %w[りす すいか] }
+        expect(response.status).to eq 500
+        expect(ImageGenerate.count).to eq 0
+        expect(a_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT'))).not_to have_been_made
+      end
+    end
+
     context 'CSRF トークンがない場合' do
       around do |example|
         ActionController::Base.allow_forgery_protection = true

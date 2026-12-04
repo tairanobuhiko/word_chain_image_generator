@@ -49,6 +49,16 @@ RSpec.describe 'Images', type: :request do
       get image_path(@image)
       expect(response.body).not_to include('削除')
     end
+    it '持ち主ではないユーザーにはレスポンスに削除ボタンが含まれない' do
+      sign_in FactoryBot.create(:user)
+      get image_path(@image)
+      expect(response.body).not_to include('削除')
+    end
+    it '管理者には他人の画像でもレスポンスに削除ボタンが含まれる' do
+      sign_in FactoryBot.create(:user, admin: true)
+      get image_path(@image)
+      expect(response.body).to include('削除')
+    end
   end
 
   describe 'DELETE #destroy' do
@@ -71,10 +81,19 @@ RSpec.describe 'Images', type: :request do
       expect(response.status).to eq(403)
     end
     it '管理者は他人の画像を削除できる' do
-      sign_in FactoryBot.create(:user, id: 1)
+      sign_in FactoryBot.create(:user, admin: true)
       expect do
         delete image_path(@image), headers: { 'HTTP_REFERER' => image_path(@image) }
       end.to change(ImageGenerate, :count).by(-1)
+    end
+    it 'id が 1 のユーザーでも、管理者でなければ他人の画像を削除できない' do
+      first_user = User.find_by(id: 1) || FactoryBot.create(:user, id: 1)
+      other_image = FactoryBot.create(:image_generate)
+      sign_in first_user
+      expect do
+        delete image_path(other_image), headers: { 'HTTP_REFERER' => image_path(other_image) }
+      end.not_to change(ImageGenerate, :count)
+      expect(response.status).to eq(403)
     end
   end
 end

@@ -16,7 +16,7 @@ class ImagesController < ApplicationController
 
   def destroy
     image = ImageGenerate.find(params[:id])
-    return head :forbidden unless current_user.id == image.user_id || current_user.id == 1 # 1 は管理者
+    return head :forbidden unless image.deletable_by?(current_user)
 
     if image.destroy
       if request.referrer == image_url(image)
