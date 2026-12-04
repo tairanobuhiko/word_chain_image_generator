@@ -10,20 +10,18 @@ class GamesController < ApplicationController
 
   def create
     words = params[:words]
+    # 保存先のユーザーを、Azure を呼ぶ前に決める（ゲストがいないときに料金だけかからないように）
+    user = current_user || User.guest
+    return render json: { error: '画像生成エラー:<br>ゲストのユーザーが見つかりません' }, status: :internal_server_error if user.nil?
+
     translated_words = TranslationService.translate(@filtered_words.join(','))
     filename = translated_words.clone
     puts filename
     image_bytes, http_status, generate_model = generate_image(translated_words)
 
-    user_id = if user_signed_in?
-                current_user.id
-              else
-                2 # ゲストユーザーを定義
-              end
-
     # DBへ保存
     image_generate = ImageGenerate.new(
-      user_id:,
+      user:,
       word_chain: words.join(','),
       prompt: filename,
       http_status:,

@@ -16,4 +16,15 @@ RSpec.describe 'Users', type: :request do
       expect(response.body).to include(@user.name)
     end
   end
+
+  describe 'POST #create（新規登録）' do
+    it 'admin を送っても管理者にならない' do
+      sign_out @user
+      post user_registration_path, params: {
+        user: { name: 'てすと', email: 'new-user@example.com', password: 'abc12345',
+                password_confirmation: 'abc12345', admin: true }
+      }
+      expect(User.find_by!(email: 'new-user@example.com').admin).to be false
+    end
+  end
 end
