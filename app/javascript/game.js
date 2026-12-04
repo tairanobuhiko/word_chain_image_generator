@@ -639,7 +639,7 @@ function setupGameListeners() {
         // 画像ダウンロードボタンを既存の「画像生成」ボタンの隣に追加
         const downloadButton = document.createElement("button");
         downloadButton.textContent = "画像をダウンロード";
-        downloadButton.classList.add("download-button"); // CSSクラスの追加
+        downloadButton.classList.add("download-button", "game-button"); // CSSクラスの追加
         // ダウンロード処理
         downloadButton.addEventListener("click", () => {
           const link = document.createElement("a");
@@ -669,7 +669,7 @@ function setupGameListeners() {
         // Twitter共有ボタンの設置
         const shareButton = document.createElement("button");
         shareButton.textContent = "X (Twitter) で共有";
-        shareButton.classList.add("share-button");
+        shareButton.classList.add("share-button", "game-button");
         shareButton.style.position = "relative";
         shareButton.addEventListener("click", () => {
           // 単語をテキストとして結合し、エンコード
