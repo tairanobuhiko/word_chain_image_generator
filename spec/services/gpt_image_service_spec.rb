@@ -13,7 +13,7 @@ RSpec.describe GptImageService do
           headers: { 'Content-Type' => 'application/json' }
         )
 
-      expect(GptImageService.query('Squirrel')).to eq(['dummy image', 200])
+      expect(GptImageService.query('Squirrel')).to eq(['dummy image', 200, nil])
     end
   end
 
@@ -24,7 +24,7 @@ RSpec.describe GptImageService do
         .to_return(status: 200, body:, headers: { 'Content-Type' => 'application/json' })
       allow(Rails.logger).to receive(:error)
 
-      expect(GptImageService.query('Squirrel')).to eq(['', 500])
+      expect(GptImageService.query('Squirrel')).to eq(['', 500, nil])
       expect(Rails.logger).to have_received(:error).with(/想定外のレスポンス: .*content_filter/)
     end
 
@@ -32,7 +32,7 @@ RSpec.describe GptImageService do
       stub_request(:post, endpoint)
         .to_return(status: 200, body: '<html>maintenance</html>', headers: { 'Content-Type' => 'text/html' })
 
-      expect(GptImageService.query('Squirrel')).to eq(['', 500])
+      expect(GptImageService.query('Squirrel')).to eq(['', 500, nil])
     end
   end
 
@@ -40,7 +40,23 @@ RSpec.describe GptImageService do
     it 'ステータスコード429を返す' do
       stub_request(:post, endpoint).to_return(status: 429, body: '')
 
-      expect(GptImageService.query('Squirrel')).to eq(['', 429])
+      expect(GptImageService.query('Squirrel')).to eq(['', 429, nil])
+    end
+  end
+
+  context 'API が安全チェックで止めた場合' do
+    it 'ステータスコード400と、エラーの種類 moderation_blocked を返す' do
+      body = { error: { code: 'moderation_blocked', moderation_details: { moderation_stage: 'output' } } }.to_json
+      stub_request(:post, endpoint)
+        .to_return(status: 400, body:, headers: { 'Content-Type' => 'application/json' })
+
+      expect(GptImageService.query('Squirrel')).to eq(['', 400, 'moderation_blocked'])
+    end
+
+    it 'JSON以外の応答ならエラーの種類は nil を返す' do
+      stub_request(:post, endpoint).to_return(status: 400, body: 'Bad Request')
+
+      expect(GptImageService.query('Squirrel')).to eq(['', 400, nil])
     end
   end
 end

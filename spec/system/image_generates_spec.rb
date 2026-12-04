@@ -37,6 +37,24 @@ RSpec.describe '画像生成の開始', type: :system do
     end
   end
 
+  context 'Azure の安全チェックで止められた場合' do
+    it '子どもに分かる言葉が出て、もう一度押せる' do
+      stub_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT'))
+        .to_return(status: 400, body: { error: { code: 'moderation_blocked' } }.to_json,
+                   headers: { 'Content-Type' => 'application/json' })
+      visit root_path
+      find('#close-how-to-play-icon').click
+      %w[りす スイカ カエル ルビー ビール].each do |word|
+        fill_in 'typing-input', with: word
+        click_on('return')
+      end
+      click_on('画像生成')
+      expect(page).to have_content('うまく絵にできなかったよ', wait: 180)
+      expect(page).to have_no_content('ステータスコード')
+      expect(page).to have_css('#generate-image-button:enabled')
+    end
+  end
+
   context '画像生成をリクエストできる場合' do
     it '単語が5つ以上登録されていれば画像生成リクエストができる' do
       visit root_path

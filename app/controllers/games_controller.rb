@@ -2,6 +2,8 @@ class GamesController < ApplicationController
   MAX_WORDS = 50
   MAX_WORD_LENGTH = 20
   KANA_WORD = /\A[ぁ-ゖァ-ヺー]+\z/ # ひらがな・カタカナ・長音記号
+  # Azure の安全チェックで止められたときのエラーの種類（moderation_blocked は gpt-image、content_policy_violation は依頼文で止められたとき）
+  MODERATION_ERROR_CODES = %w[moderation_blocked content_policy_violation].freeze
 
   before_action :check_words, only: [:create]
 
@@ -17,7 +19,7 @@ class GamesController < ApplicationController
     translated_words = TranslationService.translate(@filtered_words.join(','))
     filename = translated_words.clone
     puts filename
-    image_bytes, http_status, generate_model = generate_image(translated_words)
+    image_bytes, http_status, error_code, generate_model = generate_image(translated_words)
 
     # DBへ保存
     image_generate = ImageGenerate.new(
@@ -33,7 +35,7 @@ class GamesController < ApplicationController
       image_data = Base64.encode64(image_bytes)
       response_body = { image: image_data, filename: }
     else
-      response_body = { error: "画像生成エラー：<br>ステータスコード：#{http_status}" }
+      response_body = { error: generate_error_message(error_code) }
     end
     image_generate.save!
     image_url = "https://word-chain-image-generator.onrender.com/images/#{image_generate.id}"
@@ -78,7 +80,16 @@ class GamesController < ApplicationController
 
   def generate_image(translated_words)
     generate_model = 'gpt-image-1.5'
-    image_bytes, http_status = GptImageService.query(translated_words)
-    [image_bytes, http_status, generate_model]
+    image_bytes, http_status, error_code = GptImageService.query(translated_words)
+    [image_bytes, http_status, error_code, generate_model]
+  end
+
+  # 画像生成に失敗したときに、子どもに見せる言葉。ステータスコードなどはログにだけ残す
+  def generate_error_message(error_code)
+    if MODERATION_ERROR_CODES.include?(error_code)
+      'うまく絵にできなかったよ。<br>ちがうことばで試してね'
+    else
+      'うまく絵にできなかったよ。<br>時間をおいてもう一度試してね'
+    end
   end
 end

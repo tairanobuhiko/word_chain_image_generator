@@ -127,6 +127,32 @@ describe GamesController, type: :request do
       end
     end
 
+    context '画像生成に失敗した場合' do
+      before do
+        allow(WordFilterService).to receive(:filter_words) { |words| words }
+        allow(TranslationService).to receive(:translate).and_return('squirrel')
+      end
+
+      it 'Azure の安全チェックで止められたら、ちがうことばで試すよう伝える' do
+        body = { error: { code: 'moderation_blocked' } }.to_json
+        stub_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT'))
+          .to_return(status: 400, body:, headers: { 'Content-Type' => 'application/json' })
+        post games_create_path, params: { words: %w[りす すいか] }
+        error = response.parsed_body['error']
+        expect(error).to include('ちがうことばで試してね')
+        expect(error).not_to include('ステータスコード')
+        expect(ImageGenerate.last.http_status).to eq 400
+      end
+
+      it 'そのほかのエラーでは、時間をおいて試すよう伝える' do
+        stub_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT')).to_return(status: 500, body: '')
+        post games_create_path, params: { words: %w[りす すいか] }
+        error = response.parsed_body['error']
+        expect(error).to include('時間をおいてもう一度試してね')
+        expect(error).not_to include('ステータスコード')
+      end
+    end
+
     context '不適切語チェックができなかった場合' do
       it '画像を作らずに 503 を返す' do
         allow(WordFilterService).to receive(:filter_words).and_return(nil)
