@@ -12,6 +12,8 @@ ngSound.volume = 0.1;
 const waitingSound = new Audio("/sounds/waiting_se.mp3");
 waitingSound.volume = 0.1;
 let keyListenerAdded = false;
+let isGenerating = false; // 画像生成の応答待ちか（連打による重複リクエストを防ぐ）
+let isGenerated = false; // 今の単語で画像を作り終えたか（同じ単語での再生成を防ぐ）
 
 document.addEventListener("turbo:load", setupGameListeners);
 function setupGameListeners() {
@@ -28,6 +30,8 @@ function setupGameListeners() {
   usedWords = []; // これまでに入力された単語を保持する配列
   shareWords = [];
   restartOnAction = null;
+  isGenerating = false;
+  isGenerated = false;
   // ローカルストレージから現在のサウンド設定を読み込む
   const savedSoundSetting = localStorage.getItem("waitingSoundSetting");
   if (savedSoundSetting) {
@@ -249,6 +253,7 @@ function setupGameListeners() {
     // 単語を使用済み配列に追加（正規化してから追加）
     usedWords.push(normalizeKana(phrase));
     shareWords.push(phrase);
+    isGenerated = false; // 単語が増えたので、また画像を作れる
     updateGenerateImageButtonState();
 
     // 最後に追加された矢印があれば、それを表示する
@@ -585,11 +590,15 @@ function setupGameListeners() {
     while (wordChainStatus.firstChild) {
       wordChainStatus.removeChild(wordChainStatus.firstChild);
     }
+    isGenerated = false;
     updateGenerateImageButtonState();
     updateWordCount();
   }
 
   function sendWordsToBackend() {
+    if (isGenerating || isGenerated) return;
+    isGenerating = true;
+    updateGenerateImageButtonState();
     const container = document.getElementById("generated-image-container");
     container.innerHTML = '<div class="loader"></div>';
     playWaitingSound(true);
@@ -607,6 +616,9 @@ function setupGameListeners() {
         if (data.error) {
           throw new Error(data.error);
         }
+        isGenerating = false;
+        isGenerated = true;
+        updateGenerateImageButtonState();
         container.innerHTML = ""; // ローディングインジケーターをクリア
 
         // バックエンドから返された画像データを表示
@@ -675,6 +687,8 @@ function setupGameListeners() {
       })
       .catch((error) => {
         console.error("エラーが発生しました:", error);
+        isGenerating = false; // エラーのときは、もう一度押せるようにする
+        updateGenerateImageButtonState();
         container.innerHTML = `
       <div class="error-message-container">
         <p class="error-message">${error.message}</p>
@@ -694,8 +708,8 @@ function setupGameListeners() {
     const generateImageButton = document.getElementById(
       "generate-image-button"
     );
-    if (usedWords.length < 5) {
-      generateImageButton.disabled = true; // 配列が空の場合、ボタンを非活性化
+    if (usedWords.length < 5 || isGenerating || isGenerated) {
+      generateImageButton.disabled = true; // 単語が5つ未満、生成中、生成済みの場合、ボタンを非活性化
     } else {
       generateImageButton.disabled = false; // 配列に要素がある場合、ボタンを活性化
     }

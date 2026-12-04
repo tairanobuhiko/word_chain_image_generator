@@ -69,6 +69,7 @@ jobs:
         bundle exec rspec spec/requests/games_spec.rb
         bundle exec rspec spec/requests/images_request_spec.rb
         bundle exec rspec spec/system/image_generates_spec.rb
+        bundle exec rspec spec/system/image_generate_double_request_spec.rb
         bundle exec rspec spec/system/word_chains_spec.rb
         bundle exec rspec spec/requests/users_request_spec.rb
         bundle exec rspec spec/models/user_spec.rb
