@@ -265,32 +265,34 @@ body::before {
 
 .finger-guide-hand {
   width: 150px;
-  height: 176px;
+  height: 135px;
   overflow: visible;
 }
 
-.finger-guide-palm,
-.finger-guide-palm-cover,
-.finger-guide-finger {
-  fill: #fde3cf;
-  stroke: #b98668;
-  stroke-width: 2.5;
+/* 指 → 手のひら（塗りだけ）→ 手のひらの外側の線 の順に重ね、指の付け根を手のひらで隠す */
+.finger-guide-finger,
+.finger-guide-palm {
+  fill: #fbe3d4;
+  stroke: #a87660;
+  stroke-width: 4;
   stroke-linejoin: round;
 }
 
-/* 輪郭の外側半分だけが見えるので、指と同じ太さに見えるよう倍にする */
 .finger-guide-palm {
-  stroke-width: 5;
-}
-
-.finger-guide-palm-cover {
   stroke: none;
 }
 
+.finger-guide-palm-line {
+  fill: none;
+  stroke: #a87660;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
 .finger-guide-nail {
-  fill: #fbd5cc;
-  stroke: #c99a85;
-  stroke-width: 1.5;
+  fill: #f7d3cb;
+  stroke: #b98a78;
+  stroke-width: 2.5;
 }
 
 .finger-guide-finger {
@@ -299,9 +301,9 @@ body::before {
   transition: transform 0.12s ease;
 }
 
-/* 指の付け根は手のひらの下に隠れるので、沈みすぎると短い親指や小指が見えなくなる。浅く沈める */
+/* 指の付け根は手のひらの下に隠れるので、沈みすぎると短い親指や小指が見えなくなる。浅く沈める（手の絵の座標で 8、画面ではおよそ 3px） */
 .finger-guide-finger.is-pressed {
-  transform: translateY(4px);
+  transform: translateY(8px);
 }
 
 /* 文字の長さが変わっても手が動かないように、幅を決めておく。にぎやかな背景の上でも読めるよう白い下地を敷く */

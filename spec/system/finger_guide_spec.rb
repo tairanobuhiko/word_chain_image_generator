@@ -109,13 +109,14 @@ RSpec.describe 'キーを押したときの指のガイド', type: :system do
     expect([hand_positions.call.first, hand_positions.call.last]).to eq [left, right]
   end
 
-  it '指の長さは、中指がいちばん長く、小指がいちばん短い' do
-    lengths = page.evaluate_script(<<~JS)
+  # 指の付け根は手のひらの下に隠れているので、見えている長さは指先の高さで比べる（y が小さいほど高い）
+  it '指先は、中指がいちばん高く、小指がいちばん低い' do
+    tips = page.evaluate_script(<<~JS)
       Object.fromEntries(['left-pinky', 'left-ring', 'left-middle', 'left-index'].map((name) =>
-        [name, document.querySelector(`#finger-guide [data-finger="${name}"] path`).getBBox().height]))
+        [name, document.querySelector(`#finger-guide [data-finger="${name}"] path`).getBBox().y]))
     JS
-    expect(lengths['left-middle']).to be > [lengths['left-ring'], lengths['left-index']].max
-    expect([lengths['left-ring'], lengths['left-index']].min).to be > lengths['left-pinky']
+    expect(tips['left-middle']).to be < [tips['left-ring'], tips['left-index']].min
+    expect([tips['left-ring'], tips['left-index']].max).to be < tips['left-pinky']
   end
 
   it '補助の文字には白い下地があり、まだ何も押していないときは下地も出ない' do
