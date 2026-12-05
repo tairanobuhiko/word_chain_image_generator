@@ -15,8 +15,34 @@ waitingSound.volume = 0.1;
 let keyListenerAdded = false;
 let isGenerating = false; // 画像生成の応答待ちか（連打による重複リクエストを防ぐ）
 let isGenerated = false; // 今の単語で画像を作り終えたか（同じ単語での再生成を防ぐ）
+// 効果音（タイピング音・NG の音）を鳴らすか（#69）。同じタブの中では、画面を移っても読み込み直しても覚えておき、
+// タブを閉じると ON に戻る（sessionStorage はタブごとに分かれ、タブを閉じると消える）
+const SE_SETTING_KEY = "seEnabled";
+function loadSeEnabled() {
+  try {
+    return sessionStorage.getItem(SE_SETTING_KEY) !== "false";
+  } catch {
+    return true; // 保存先が使えないブラウザでは、いつも ON から始める
+  }
+}
+let isSeEnabled = loadSeEnabled();
 
 document.addEventListener("turbo:load", setupGameListeners);
+
+// 【効果音の ON / OFF】メニューのスイッチ（#69）。どの画面のメニューにもあるので、ゲーム画面かどうかにかかわらず結びつける
+document.addEventListener("turbo:load", () => {
+  const seToggle = document.getElementById("se-toggle");
+  if (!seToggle) return;
+  seToggle.checked = isSeEnabled;
+  seToggle.addEventListener("change", () => {
+    isSeEnabled = seToggle.checked;
+    try {
+      sessionStorage.setItem(SE_SETTING_KEY, String(isSeEnabled));
+    } catch {
+      // 保存先が使えないときは、この画面の中だけで切り替える
+    }
+  });
+});
 
 // できた画像のモーダル画面（#68）が開いているか
 function isImageModalOpen() {
@@ -347,6 +373,8 @@ function setupGameListeners() {
     function handleKeyDown(event) {
       // できた画像のモーダル画面が開いている間は、しりとりの入力に入れない（#68）
       if (isImageModalOpen()) return;
+      // メニューの中の操作（効果音のスイッチなど）のキーも、しりとりの入力に入れない（#69）
+      if (event.target.closest?.("#js-global-navigation")) return;
       const typingInput = document.getElementById("typing-input");
       if (
         event.key.length === 1 ||
@@ -434,6 +462,8 @@ function setupGameListeners() {
 
   // スペースキー押下時のイベントリスナー
   document.addEventListener("keydown", function (event) {
+    // モーダル画面（#68）やメニュー（#69）の中の space は、ボタンやスイッチを押すために使うので、かなの切り替えに使わない
+    if (isImageModalOpen() || event.target.closest?.("#js-global-navigation")) return;
     if (event.key === " ") {
       // スペースキーが押された場合
       const currentText = typingInput.value;
@@ -477,21 +507,8 @@ function setupGameListeners() {
   }
 
   // #########################
-  //     SEのON / OFFトグル
+  //     SE（効果音）の再生
   // #########################
-  // SEのON/OFFを切り替えるイメージ要素
-  const seToggleImage = document.getElementById("se-toggle-image"); // HTMLにid="se-toggle-image"のimg要素を追加する
-
-  let isSeEnabled = true; // SEの再生状態を管理
-
-  // イメージクリックイベントの定義
-  seToggleImage.addEventListener("click", () => {
-    isSeEnabled = !isSeEnabled; // SEの状態を切り替え
-    seToggleImage.src = isSeEnabled
-      ? "./images/volume_on.jpg"
-      : "./images/volume_off.jpg"; // イメージのソースを更新
-  });
-
   // SEを再生する関数（既存のplayNgSound関数に変更を加える）
   function playNgSound() {
     if (!isSeEnabled) return; // SEがOFFの場合はここで処理を終了

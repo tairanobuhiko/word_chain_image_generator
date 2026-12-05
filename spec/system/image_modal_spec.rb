@@ -81,6 +81,12 @@ RSpec.describe 'できた画像を見せるモーダル画面', type: :system do
     expect(page).to have_no_css('#image-modal[open]')
   end
 
+  it '「とじる」は、キーボードの space でも押せる' do
+    generate_image
+    find_button('とじる').send_keys(:space)
+    expect(page).to have_no_css('#image-modal[open]')
+  end
+
   it 'Esc キーで閉じられる' do
     generate_image
     find('#image-modal').send_keys(:escape)
