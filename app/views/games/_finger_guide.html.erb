@@ -1,0 +1,56 @@
+<%# キーを押したときに、そのキーを押す指を光らせる手の絵（#66）。右手は左手を左右反転して描く %>
+<%# 左手の座標は、手描きの下絵をなぞったもの。指の付け根は手のひらの下に隠す %>
+<% fingers = {
+     'pinky' => {
+       shape: 'M 300 192 L 278 172 C 272 140 262 112 250 88 C 244 76 244 62 252 56 ' \
+              'C 262 50 274 56 277 68 C 288 96 302 130 318 160 L 318 182 Z',
+       nail: { cx: 259, cy: 70, width: 14, height: 18, angle: -25 }
+     },
+     'ring' => {
+       shape: 'M 323 182 L 325 158 C 324 110 323 60 325 30 C 326 18 333 12 341 12 ' \
+              'C 349 12 355 18 356 28 C 360 70 363 110 366 148 L 366 182 Z',
+       nail: { cx: 341, cy: 30, width: 16, height: 19, angle: 0 }
+     },
+     'middle' => {
+       shape: 'M 377 182 L 377 150 C 378 100 379 50 380 18 C 381 8 388 3 397 3 ' \
+              'C 406 3 411 9 411 18 C 413 60 416 110 418 147 L 418 182 Z',
+       nail: { cx: 396, cy: 21, width: 15, height: 19, angle: 0 }
+     },
+     'index' => {
+       shape: 'M 434 182 L 435 146 C 445 100 455 60 462 32 C 465 20 471 15 479 16 ' \
+              'C 488 17 494 24 493 34 C 487 90 478 150 473 205 L 455 230 L 440 230 Z',
+       nail: { cx: 476, cy: 34, width: 16, height: 19, angle: 10 }
+     },
+     'thumb' => {
+       shape: 'M 505 250 L 487 220 C 505 200 530 172 545 158 C 552 152 562 150 570 155 ' \
+              'C 577 161 576 170 571 178 C 560 196 546 216 530 238 Z',
+       nail: { cx: 557, cy: 169, width: 15, height: 21, angle: 48 }
+     }
+   } %>
+<% palm = 'M 292 302 C 289 262 285 215 278 172 L 318 160 L 366 150 L 377 150 L 418 147 L 435 147 ' \
+          'L 473 205 C 475 216 479 224 487 220 L 530 238 C 515 258 500 280 485 302 Z' %>
+<%# 手のひらの輪郭のうち、外から見える線（手首の下と、指の付け根を横切る線は引かない） %>
+<% palm_lines = 'M 292 302 C 289 262 285 215 278 172 M 316 160.5 L 326 158 M 365 150 L 378 150 ' \
+                'M 417 147 L 436 147 M 473 205 C 475 216 479 224 487 220 M 530 238 C 515 258 500 280 485 302' %>
+<div id="finger-guide">
+  <% %w[left right].each do |side| %>
+    <svg class="finger-guide-hand finger-guide-hand--<%= side %>" viewBox="236 -2 345 310" aria-hidden="true">
+      <g<%= ' transform="translate(817,0) scale(-1,1)"'.html_safe if side == 'right' %>>
+        <% fingers.each do |name, finger| %>
+          <% nail = finger[:nail] %>
+          <g class="finger-guide-finger" data-finger="<%= name == 'thumb' ? 'thumb' : "#{side}-#{name}" %>">
+            <path d="<%= finger[:shape] %>" />
+            <rect class="finger-guide-nail" x="<%= nail[:cx] - (nail[:width] / 2.0) %>" y="<%= nail[:cy] - (nail[:height] / 2.0) %>"
+                  width="<%= nail[:width] %>" height="<%= nail[:height] %>" rx="6"
+                  transform="rotate(<%= nail[:angle] %> <%= nail[:cx] %> <%= nail[:cy] %>)" />
+          </g>
+        <% end %>
+        <path class="finger-guide-palm" d="<%= palm %>" />
+        <path class="finger-guide-palm-line" d="<%= palm_lines %>" />
+      </g>
+    </svg>
+    <% if side == 'left' %>
+      <p id="finger-guide-caption"></p>
+    <% end %>
+  <% end %>
+</div>

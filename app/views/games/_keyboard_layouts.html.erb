@@ -1,72 +1,73 @@
+<%# data-finger は、そのキーを押す指（ホームポジションを基準にした割り当て）。指のガイドが使う（#66） %>
 <div id="keyboard-layout">
   <!-- 数字とトップロウ -->
   <div class="keyboard-row">
-    <button class="key" data-key="1">1</button>
-    <button class="key" data-key="2">2</button>
-    <button class="key" data-key="3">3</button>
-    <button class="key" data-key="4">4</button>
-    <button class="key" data-key="5">5</button>
-    <button class="key" data-key="6">6</button>
-    <button class="key" data-key="7">7</button>
-    <button class="key" data-key="8">8</button>
-    <button class="key" data-key="9">9</button>
-    <button class="key" data-key="0">0</button>
-    <button class="key" data-key="-">-</button>
-    <button class="key" data-key="=">=</button>
-    <button class="key" data-key="backspace">delete</button>
+    <button class="key" data-key="1" data-finger="left-pinky">1</button>
+    <button class="key" data-key="2" data-finger="left-ring">2</button>
+    <button class="key" data-key="3" data-finger="left-middle">3</button>
+    <button class="key" data-key="4" data-finger="left-index">4</button>
+    <button class="key" data-key="5" data-finger="left-index">5</button>
+    <button class="key" data-key="6" data-finger="right-index">6</button>
+    <button class="key" data-key="7" data-finger="right-index">7</button>
+    <button class="key" data-key="8" data-finger="right-middle">8</button>
+    <button class="key" data-key="9" data-finger="right-ring">9</button>
+    <button class="key" data-key="0" data-finger="right-pinky">0</button>
+    <button class="key" data-key="-" data-finger="right-pinky">-</button>
+    <button class="key" data-key="=" data-finger="right-pinky">=</button>
+    <button class="key" data-key="backspace" data-finger="right-pinky">delete</button>
   </div>
 
   <!-- QWERTYロウ -->
   <div class="keyboard-row">
-    <button class="key" data-key="q">Q</button>
-    <button class="key" data-key="w">W</button>
-    <button class="key" data-key="e">E</button>
-    <button class="key" data-key="r">R</button>
-    <button class="key" data-key="t">T</button>
-    <button class="key" data-key="y">Y</button>
-    <button class="key" data-key="u">U</button>
-    <button class="key" data-key="i">I</button>
-    <button class="key" data-key="o">O</button>
-    <button class="key" data-key="p">P</button>
-    <button class="key" data-key="[">[</button>
-    <button class="key" data-key="]">]</button>
-    <button class="key" data-key="\">\</button>
+    <button class="key" data-key="q" data-finger="left-pinky">Q</button>
+    <button class="key" data-key="w" data-finger="left-ring">W</button>
+    <button class="key" data-key="e" data-finger="left-middle">E</button>
+    <button class="key" data-key="r" data-finger="left-index">R</button>
+    <button class="key" data-key="t" data-finger="left-index">T</button>
+    <button class="key" data-key="y" data-finger="right-index">Y</button>
+    <button class="key" data-key="u" data-finger="right-index">U</button>
+    <button class="key" data-key="i" data-finger="right-middle">I</button>
+    <button class="key" data-key="o" data-finger="right-ring">O</button>
+    <button class="key" data-key="p" data-finger="right-pinky">P</button>
+    <button class="key" data-key="[" data-finger="right-pinky">[</button>
+    <button class="key" data-key="]" data-finger="right-pinky">]</button>
+    <button class="key" data-key="\" data-finger="right-pinky">\</button>
   </div>
 
   <!-- ASDFGロウ -->
   <div class="keyboard-row">
-    <button class="key" data-key="a">A</button>
-    <button class="key" data-key="s">S</button>
-    <button class="key" data-key="d">D</button>
-    <button class="key" data-key="f">F</button>
-    <button class="key" data-key="g">G</button>
-    <button class="key" data-key="h">H</button>
-    <button class="key" data-key="j">J</button>
-    <button class="key" data-key="k">K</button>
-    <button class="key" data-key="l">L</button>
-    <button class="key" data-key=";">;</button>
-    <button class="key" data-key=":">:</button>
-    <button class="key" data-key="enter">return</button>
+    <button class="key" data-key="a" data-finger="left-pinky">A</button>
+    <button class="key" data-key="s" data-finger="left-ring">S</button>
+    <button class="key" data-key="d" data-finger="left-middle">D</button>
+    <button class="key" data-key="f" data-finger="left-index">F</button>
+    <button class="key" data-key="g" data-finger="left-index">G</button>
+    <button class="key" data-key="h" data-finger="right-index">H</button>
+    <button class="key" data-key="j" data-finger="right-index">J</button>
+    <button class="key" data-key="k" data-finger="right-middle">K</button>
+    <button class="key" data-key="l" data-finger="right-ring">L</button>
+    <button class="key" data-key=";" data-finger="right-pinky">;</button>
+    <button class="key" data-key=":" data-finger="right-pinky">:</button>
+    <button class="key" data-key="enter" data-finger="right-pinky">return</button>
   </div>
 
   <!-- ZXCVBNMロウ -->
   <div class="keyboard-row">
-    <button class="key" data-key="shift">shift</button>
-    <button class="key" data-key="z">Z</button>
-    <button class="key" data-key="x">X</button>
-    <button class="key" data-key="c">C</button>
-    <button class="key" data-key="v">V</button>
-    <button class="key" data-key="b">B</button>
-    <button class="key" data-key="n">N</button>
-    <button class="key" data-key="m">M</button>
-    <button class="key" data-key=",">,</button>
-    <button class="key" data-key=".">.</button>
-    <button class="key" data-key="/">/</button>
-    <button class="key" data-key="shift">shift</button>
+    <button class="key" data-key="shift" data-finger="left-pinky">shift</button>
+    <button class="key" data-key="z" data-finger="left-pinky">Z</button>
+    <button class="key" data-key="x" data-finger="left-ring">X</button>
+    <button class="key" data-key="c" data-finger="left-middle">C</button>
+    <button class="key" data-key="v" data-finger="left-index">V</button>
+    <button class="key" data-key="b" data-finger="left-index">B</button>
+    <button class="key" data-key="n" data-finger="right-index">N</button>
+    <button class="key" data-key="m" data-finger="right-index">M</button>
+    <button class="key" data-key="," data-finger="right-middle">,</button>
+    <button class="key" data-key="." data-finger="right-ring">.</button>
+    <button class="key" data-key="/" data-finger="right-pinky">/</button>
+    <button class="key" data-key="shift" data-finger="right-pinky">shift</button>
   </div>
 
   <!-- スペースバーロウ -->
   <div class="keyboard-row">
-    <button class="key" id="spacebar" data-key="space">space</button>
+    <button class="key" id="spacebar" data-key="space" data-finger="thumb">space</button>
   </div>
 </div>

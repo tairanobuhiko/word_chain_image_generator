@@ -254,6 +254,142 @@ body::before {
 }
 
 /* ------------------------- */
+/* 指のガイド（#66）。押したキーと、そのキーを押す指を同じ色で光らせる */
+/* 左手・文字・右手の順に横に並べる */
+#finger-guide {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+
+.finger-guide-hand {
+  width: 150px;
+  height: 135px;
+  overflow: visible;
+}
+
+/* 指 → 手のひら（塗りだけ）→ 手のひらの外側の線 の順に重ね、指の付け根を手のひらで隠す */
+.finger-guide-finger,
+.finger-guide-palm {
+  fill: #fbe3d4;
+  stroke: #a87660;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.finger-guide-palm {
+  stroke: none;
+}
+
+.finger-guide-palm-line {
+  fill: none;
+  stroke: #a87660;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.finger-guide-nail {
+  fill: #f7d3cb;
+  stroke: #b98a78;
+  stroke-width: 2.5;
+}
+
+.finger-guide-finger {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  transition: transform 0.12s ease;
+}
+
+/* 指の付け根は手のひらの下に隠れるので、沈みすぎると短い親指や小指が見えなくなる。浅く沈める（手の絵の座標で 8、画面ではおよそ 3px） */
+.finger-guide-finger.is-pressed {
+  transform: translateY(8px);
+}
+
+/* 文字の長さが変わっても手が動かないように、幅を決めておく。にぎやかな背景の上でも読めるよう白い下地を敷く */
+#finger-guide-caption {
+  box-sizing: border-box;
+  width: 240px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  text-align: center;
+  color: #444;
+}
+
+/* まだキーを押していないときは、空の下地を見せない（場所は空けたままにして手を動かさない） */
+#finger-guide-caption:empty {
+  visibility: hidden;
+}
+
+/* キーの色はすぐに切り替える（色が変わる途中の、どの指か分かりにくい色を見せない） */
+#keyboard-layout .key.is-guided {
+  color: #333;
+  text-shadow: none;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
+}
+
+#keyboard-layout .key.is-guided[data-finger$="pinky"] {
+  background: #f48fb1;
+}
+
+#finger-guide .finger-guide-finger.is-pressed[data-finger$="pinky"] {
+  fill: #f48fb1;
+}
+
+#keyboard-layout .key.is-guided[data-finger$="ring"] {
+  background: #ffb74d;
+}
+
+#finger-guide .finger-guide-finger.is-pressed[data-finger$="ring"] {
+  fill: #ffb74d;
+}
+
+#keyboard-layout .key.is-guided[data-finger$="middle"] {
+  background: #81c784;
+}
+
+#finger-guide .finger-guide-finger.is-pressed[data-finger$="middle"] {
+  fill: #81c784;
+}
+
+#keyboard-layout .key.is-guided[data-finger$="index"] {
+  background: #64b5f6;
+}
+
+#finger-guide .finger-guide-finger.is-pressed[data-finger$="index"] {
+  fill: #64b5f6;
+}
+
+#keyboard-layout .key.is-guided[data-finger="thumb"] {
+  background: #ce93d8;
+}
+
+#finger-guide .finger-guide-finger.is-pressed[data-finger="thumb"] {
+  fill: #ce93d8;
+}
+
+/* 動きを減らす設定の人には、指を動かさず色だけ変える */
+@media (prefers-reduced-motion: reduce) {
+  .finger-guide-finger,
+  .finger-guide-finger.is-pressed {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* スマホ・タブレットは画面のキーボードを指 1 本で押すので、手の絵は出さない */
+@media (max-width: 768px) {
+  #finger-guide {
+    display: none;
+  }
+}
+
+/* ------------------------- */
 /* しりとり状況の表示領域 */
 #word-chain-status {
   background-color: #fffbf0; /* 薄いピンク色の背景 */
