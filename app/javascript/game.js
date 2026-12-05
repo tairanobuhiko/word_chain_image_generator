@@ -17,6 +17,12 @@ let isGenerating = false; // 画像生成の応答待ちか（連打による重
 let isGenerated = false; // 今の単語で画像を作り終えたか（同じ単語での再生成を防ぐ）
 
 document.addEventListener("turbo:load", setupGameListeners);
+
+// できた画像のモーダル画面（#68）が開いているか
+function isImageModalOpen() {
+  return document.getElementById("image-modal")?.open === true;
+}
+
 function setupGameListeners() {
   const gamePageElement = document.getElementsByClassName(
     "word-chain-status-heading"
@@ -339,6 +345,8 @@ function setupGameListeners() {
   // 【物理キーボードとの連動】
   function setupKeyListener() {
     function handleKeyDown(event) {
+      // できた画像のモーダル画面が開いている間は、しりとりの入力に入れない（#68）
+      if (isImageModalOpen()) return;
       const typingInput = document.getElementById("typing-input");
       if (
         event.key.length === 1 ||
@@ -537,6 +545,7 @@ function setupGameListeners() {
     restartButton.focus(); // リスタートボタンにフォーカスをあてる
     // クリックまたはEnterキー押下でリスタートするイベントリスナーを追加
     restartOnAction = function (event) {
+      if (event.type === "keydown" && isImageModalOpen()) return;
       if (
         event.type === "click" ||
         (event.type === "keydown" && event.key === "Enter")
@@ -593,10 +602,36 @@ function setupGameListeners() {
     while (wordChainStatus.firstChild) {
       wordChainStatus.removeChild(wordChainStatus.firstChild);
     }
+    closeImageModal();
+    document.getElementById("show-image-button").hidden = true;
     isGenerated = false;
     updateGenerateImageButtonState();
     updateWordCount();
   }
+
+  // #################################
+  //   できた画像を見せるモーダル画面（#68）
+  // #################################
+  const imageModal = document.getElementById("image-modal");
+
+  function openImageModal() {
+    if (!imageModal.open) imageModal.showModal();
+  }
+
+  function closeImageModal() {
+    if (imageModal.open) imageModal.close();
+  }
+
+  document
+    .getElementById("close-image-modal")
+    .addEventListener("click", closeImageModal);
+  // モーダル画面の外側（背景）を押したときも閉じる。背景を押すと、event.target が dialog 自身になる
+  imageModal.addEventListener("click", (event) => {
+    if (event.target === imageModal) closeImageModal();
+  });
+  document
+    .getElementById("show-image-button")
+    .addEventListener("click", openImageModal);
 
   function sendWordsToBackend() {
     if (isGenerating || isGenerated) return;
@@ -604,6 +639,12 @@ function setupGameListeners() {
     updateGenerateImageButtonState();
     const container = document.getElementById("generated-image-container");
     container.innerHTML = '<div class="loader"></div>';
+    // 前に作った画像のボタンは、新しい画像の生成中には出さない
+    document
+      .querySelectorAll("#image-modal .download-button, #image-modal .share-button")
+      .forEach((button) => button.remove());
+    document.getElementById("show-image-button").hidden = true;
+    openImageModal(); // 押した時点でモーダル画面を開き、その中で待ってもらう
     playWaitingSound(true);
     // しりとり結果の単語の配列をJSON形式でバックエンドに送信
     fetch("/games/create", {
@@ -639,7 +680,7 @@ function setupGameListeners() {
           existingDownloadButton.parentNode.removeChild(existingDownloadButton);
         }
 
-        // 画像ダウンロードボタンを既存の「画像生成」ボタンの隣に追加
+        // 画像ダウンロードボタンを、モーダル画面の「とじる」ボタンの前に追加
         const downloadButton = document.createElement("button");
         downloadButton.textContent = "画像をダウンロード";
         downloadButton.classList.add("download-button", "game-button"); // CSSクラスの追加
@@ -655,14 +696,8 @@ function setupGameListeners() {
           link.click();
           document.body.removeChild(link);
         });
-        // 「画像生成」ボタンの隣にダウンロードボタンを挿入
-        const generateImageButton = document.getElementById(
-          "generate-image-button"
-        );
-        generateImageButton.parentNode.insertBefore(
-          downloadButton,
-          generateImageButton.nextSibling
-        );
+        const closeButton = document.getElementById("close-image-modal");
+        closeButton.parentNode.insertBefore(downloadButton, closeButton);
 
         // 既存の共有ボタンを削除
         const existingShareButton = document.querySelector(".share-button");
@@ -686,10 +721,11 @@ function setupGameListeners() {
           )}&hashtags=しりとり画像ジェネレーター`;
           window.open(url, "_blank"); // 新しいタブでTwitter投稿画面を開く
         });
-        downloadButton.parentNode.insertBefore(
-          shareButton,
-          downloadButton.nextSibling
-        );
+        closeButton.parentNode.insertBefore(shareButton, closeButton);
+
+        // モーダル画面を閉じたあとも見直せるように、「画像を見る」ボタンを出す
+        document.getElementById("show-image-button").hidden = false;
+        openImageModal(); // 待っている間に閉じていても、できたら開く
       })
       .catch((error) => {
         console.error("エラーが発生しました:", error);
@@ -701,6 +737,7 @@ function setupGameListeners() {
         <div class="error-animation">sorry...🙏🏼</div>
       </div>
     `;
+        openImageModal();
       });
   }
 

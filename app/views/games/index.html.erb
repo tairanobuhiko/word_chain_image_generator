@@ -82,11 +82,18 @@
         <%= render 'finger_guide' %>
         <div class="button-container">
           <button id="generate-image-button" class="game-button game-button--primary">画像生成</button>
+          <button id="show-image-button" class="game-button" hidden>画像を見る</button>
           <button id="restart-game-always" class="game-button">もういちど</button>
         </div>
-        <div id="generated-image-container" style="margin-top: 20px;">
-          <!-- 生成画像表示 -->
-        </div>
+        <!-- できた画像を見せるモーダル画面（#68）。生成中の印・画像・エラーの言葉を出す -->
+        <dialog id="image-modal" class="image-modal" aria-label="できた画像">
+          <div class="image-modal-content">
+            <div id="generated-image-container"></div>
+            <div class="image-modal-buttons">
+              <button id="close-image-modal" class="game-button">とじる</button>
+            </div>
+          </div>
+        </dialog>
           <p id="feedback-message"></p>
       </div>
       <div id="game-over-popup" class="hidden" style="display: none;">
