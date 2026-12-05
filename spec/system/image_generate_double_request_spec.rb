@@ -50,6 +50,7 @@ RSpec.describe '画像生成の重複リクエスト防止', type: :system do
     generate_button.click
     expect(page).to have_content('画像をダウンロード', wait: 180)
     expect(page).to have_css('#generate-image-button:disabled')
+    click_on('とじる')
     fill_in 'typing-input', with: 'ルール'
     click_on('return')
     expect(page).to have_css('#generate-image-button:enabled')
@@ -68,6 +69,7 @@ RSpec.describe '画像生成の重複リクエスト防止', type: :system do
     enter_five_words
     generate_button.click
     expect(page).to have_content('画像をダウンロード', wait: 180)
+    click_on('とじる')
     click_on('もういちど')
     %w[りす スイカ カエル ルビー ビール].each do |word|
       fill_in 'typing-input', with: word
