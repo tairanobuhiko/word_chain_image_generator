@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_04_095419) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_04_162355) do
   create_table "active_storage_attachments", charset: "utf8", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -47,6 +47,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_04_095419) do
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "ip_hash"
+    t.index ["created_at"], name: "index_image_generates_on_created_at"
+    t.index ["ip_hash", "created_at"], name: "index_image_generates_on_ip_hash_and_created_at"
     t.index ["user_id"], name: "index_image_generates_on_user_id"
   end
 

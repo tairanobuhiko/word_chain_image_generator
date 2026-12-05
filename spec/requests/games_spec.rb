@@ -50,6 +50,64 @@ describe GamesController, type: :request do
       end
     end
 
+    context '回数の上限' do
+      let!(:guest) { FactoryBot.create(:user, :guest) }
+      let(:client_ip) { '203.0.113.5' }
+
+      before do
+        allow(WordFilterService).to receive(:filter_words) { |words| words }
+        allow(TranslationService).to receive(:translate).and_return('squirrel')
+      end
+
+      def post_as_guest(ip)
+        sign_out @user
+        post games_create_path, params: { words: %w[りす すいか] }, headers: { 'CF-Connecting-IP' => ip }
+      end
+
+      it '画像ができると、アクセス元の IP アドレスのハッシュと 200 が保存される' do
+        post_as_guest(client_ip)
+        record = ImageGenerate.last
+        expect(record.user).to eq guest
+        expect(record.http_status).to eq 200
+        expect(record.ip_hash).to eq GenerationLimit.hash_ip(client_ip)
+      end
+
+      it '画像生成に失敗すると、記録は失敗のステータスで残る（生成中のままにならない）' do
+        stub_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT')).to_return(status: 500, body: '')
+        post_as_guest(client_ip)
+        expect(ImageGenerate.last.http_status).to eq 500
+      end
+
+      it 'ゲストが同じ IP アドレスで 3 回作ると、4 回目は Azure を呼ばずに「また明日」と返す' do
+        3.times { FactoryBot.create(:image_generate, user: guest, ip_hash: GenerationLimit.hash_ip(client_ip)) }
+        expect { post_as_guest(client_ip) }.not_to change(ImageGenerate, :count)
+        expect(response.status).to eq 429
+        expect(response.parsed_body['error']).to include('また明日')
+        expect(a_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT'))).not_to have_been_made
+      end
+
+      it 'ゲストでも、違う IP アドレスからならまだ作れる' do
+        3.times { FactoryBot.create(:image_generate, user: guest, ip_hash: GenerationLimit.hash_ip(client_ip)) }
+        post_as_guest('203.0.113.6')
+        expect(response.status).to eq 200
+      end
+
+      it 'ログインしているユーザーが 10 回作ると、11 回目は「また明日」と返す' do
+        10.times { FactoryBot.create(:image_generate, user: @user) }
+        post games_create_path, params: { words: %w[りす すいか] }
+        expect(response.status).to eq 429
+        expect(response.parsed_body['error']).to include('また明日')
+        expect(a_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT'))).not_to have_been_made
+      end
+
+      it '上限に達しているときは、不適切語チェックや翻訳の外部サービスも呼ばない' do
+        10.times { FactoryBot.create(:image_generate, user: @user) }
+        post games_create_path, params: { words: %w[りす すいか] }
+        expect(WordFilterService).not_to have_received(:filter_words)
+        expect(TranslationService).not_to have_received(:translate)
+      end
+    end
+
     context 'CSRF トークンがない場合' do
       around do |example|
         ActionController::Base.allow_forgery_protection = true
