@@ -83,3 +83,4 @@ jobs:
         bundle exec rspec spec/requests/finger_guide_spec.rb
         bundle exec rspec spec/system/finger_guide_spec.rb
         bundle exec rspec spec/system/image_modal_spec.rb
+        bundle exec rspec spec/system/se_toggle_menu_spec.rb

@@ -244,15 +244,6 @@ body::before {
   animation: keyBounce 0.2s ease;
 }
 
-#se-toggle-image {
-  margin: 10px;
-  cursor: pointer;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  width: 40px;
-  height: 40px;
-}
-
 /* ------------------------- */
 /* 指のガイド（#66）。押したキーと、そのキーを押す指を同じ色で光らせる */
 /* 左手・文字・右手の順に横に並べる */

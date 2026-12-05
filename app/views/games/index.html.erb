@@ -38,7 +38,7 @@
               </ul>
             <li>画像生成は一定時間経過するとタイムアウトします。</li>
             <li>画像生成エラーの際は時間を置いて再度試してください。</li>
-            <li>音量のON/OFFはスピーカーアイコンのクリックで行えます。</li>
+            <li>効果音のON/OFFは、右上のメニューで切り替えられます。</li>
           </ul>
           <button id="close-how-to-play" class="close-button">とじる</button>
         </div>
@@ -77,7 +77,6 @@
         <input type="text" id="typing-input" placeholder="英字モードであそんでね" autofocus>
         <div id="keyboard-container">
           <%= render 'keyboard_layouts' %>
-          <img id="se-toggle-image" src="./images/volume_on.jpg" alt="Sound Toggle" />
         </div>
         <%= render 'finger_guide' %>
         <div class="button-container">
