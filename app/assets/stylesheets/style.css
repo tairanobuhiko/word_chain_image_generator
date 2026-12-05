@@ -254,6 +254,112 @@ body::before {
 }
 
 /* ------------------------- */
+/* 指のガイド（#66）。押したキーと、そのキーを押す指を同じ色で光らせる */
+#finger-guide {
+  text-align: center;
+}
+
+.finger-guide-hands {
+  display: flex;
+  justify-content: center;
+  gap: 48px;
+}
+
+.finger-guide-hand {
+  width: 150px;
+  height: 143px;
+  overflow: visible;
+}
+
+.finger-guide-palm,
+.finger-guide-finger {
+  fill: #fde3cf;
+  stroke: #d9a98b;
+  stroke-width: 2;
+}
+
+.finger-guide-finger {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  transition: transform 0.12s ease;
+}
+
+.finger-guide-finger.is-pressed {
+  transform: translateY(8px) scaleY(0.92);
+}
+
+#finger-guide-caption {
+  min-height: 1.5em;
+  margin: 4px 0 0;
+  color: #555;
+}
+
+/* キーの色はすぐに切り替える（色が変わる途中の、どの指か分かりにくい色を見せない） */
+#keyboard-layout .key.is-guided {
+  color: #333;
+  text-shadow: none;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
+}
+
+#keyboard-layout .key.is-guided[data-finger$="pinky"] {
+  background: #f48fb1;
+}
+
+#finger-guide .finger-guide-finger.is-pressed[data-finger$="pinky"] {
+  fill: #f48fb1;
+}
+
+#keyboard-layout .key.is-guided[data-finger$="ring"] {
+  background: #ffb74d;
+}
+
+#finger-guide .finger-guide-finger.is-pressed[data-finger$="ring"] {
+  fill: #ffb74d;
+}
+
+#keyboard-layout .key.is-guided[data-finger$="middle"] {
+  background: #81c784;
+}
+
+#finger-guide .finger-guide-finger.is-pressed[data-finger$="middle"] {
+  fill: #81c784;
+}
+
+#keyboard-layout .key.is-guided[data-finger$="index"] {
+  background: #64b5f6;
+}
+
+#finger-guide .finger-guide-finger.is-pressed[data-finger$="index"] {
+  fill: #64b5f6;
+}
+
+#keyboard-layout .key.is-guided[data-finger="thumb"] {
+  background: #ce93d8;
+}
+
+#finger-guide .finger-guide-finger.is-pressed[data-finger="thumb"] {
+  fill: #ce93d8;
+}
+
+/* 動きを減らす設定の人には、指を動かさず色だけ変える */
+@media (prefers-reduced-motion: reduce) {
+  .finger-guide-finger,
+  .finger-guide-finger.is-pressed {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* スマホ・タブレットは画面のキーボードを指 1 本で押すので、手の絵は出さない */
+@media (max-width: 768px) {
+  #finger-guide {
+    display: none;
+  }
+}
+
+/* ------------------------- */
 /* しりとり状況の表示領域 */
 #word-chain-status {
   background-color: #fffbf0; /* 薄いピンク色の背景 */

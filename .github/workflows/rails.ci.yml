@@ -80,3 +80,5 @@ jobs:
         bundle exec rspec spec/models/user_spec.rb
         bundle exec rspec spec/system/users_spec.rb
         bundle exec rspec spec/system/gallery_layout_spec.rb
+        bundle exec rspec spec/requests/finger_guide_spec.rb
+        bundle exec rspec spec/system/finger_guide_spec.rb

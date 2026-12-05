@@ -1,0 +1,26 @@
+<%# キーを押したときに、そのキーを押す指を光らせる手の絵（#66）。右手は左手を左右反転して描く %>
+<% fingers = [
+     { name: 'pinky', x: 22, y: 62, height: 60 },
+     { name: 'ring', x: 58, y: 30, height: 85 },
+     { name: 'middle', x: 94, y: 16, height: 95 },
+     { name: 'index', x: 130, y: 32, height: 80 }
+   ] %>
+<div id="finger-guide">
+  <div class="finger-guide-hands" aria-hidden="true">
+    <% %w[left right].each do |side| %>
+      <svg class="finger-guide-hand" viewBox="0 0 200 190">
+        <g<%= ' transform="translate(200,0) scale(-1,1)"'.html_safe if side == 'right' %>>
+          <rect class="finger-guide-palm" x="18" y="100" width="146" height="86" rx="36" />
+          <% fingers.each do |finger| %>
+            <rect class="finger-guide-finger" data-finger="<%= side %>-<%= finger[:name] %>"
+                  x="<%= finger[:x] %>" y="<%= finger[:y] %>" width="30" height="<%= finger[:height] %>" rx="15" />
+          <% end %>
+          <g transform="rotate(50 160 150)">
+            <rect class="finger-guide-finger" data-finger="thumb" x="145" y="95" width="30" height="62" rx="15" />
+          </g>
+        </g>
+      </svg>
+    <% end %>
+  </div>
+  <p id="finger-guide-caption"></p>
+</div>

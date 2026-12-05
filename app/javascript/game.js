@@ -1,5 +1,6 @@
 import { romajiToHiraganaMap } from "romajiToHiraganaMap";
 import { kanaMap } from "kana_conversion";
+import { showFingerGuide, findGuideKey } from "finger_guide";
 // 【グローバル変数】
 let lastArrowElement = null; // 最後の矢印要素を管理するための変数
 let usedWords = []; // これまでに入力された単語を保持する配列
@@ -290,6 +291,7 @@ function setupGameListeners() {
     .addEventListener("click", (event) => {
       if (event.target.classList.contains("key")) {
         playTypingSound(); // タイピングサウンドを再生
+        showFingerGuide(event.target); // 押したキーを担当する指を光らせる
       }
       if (
         event.target.classList.contains("key") &&
@@ -345,6 +347,7 @@ function setupGameListeners() {
       ) {
         playTypingSound(); // タイピングサウンドを再生
       }
+      showFingerGuide(findGuideKey(event)); // 押したキーを担当する指を光らせる
       if (event.key === "Backspace") {
         // Backspaceが押された場合の処理
         romajiInput = romajiInput.slice(0, -1);
