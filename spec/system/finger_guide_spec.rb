@@ -9,6 +9,11 @@ RSpec.describe 'キーを押したときの指のガイド', type: :system do
     watch_guide
   end
 
+  # 「動きを減らす」設定はブラウザに残り、続けて流れるほかのテストにも効いてしまうので、毎回元に戻す
+  after do
+    page.driver.browser.execute_cdp('Emulation.setEmulatedMedia', features: [])
+  end
+
   # 指が光るのは短い間だけなので、光った瞬間の指・色・動きを、ブラウザの中で記録しておく
   def watch_guide
     page.execute_script(<<~JS)
