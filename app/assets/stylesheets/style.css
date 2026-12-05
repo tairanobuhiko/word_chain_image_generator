@@ -265,15 +265,32 @@ body::before {
 
 .finger-guide-hand {
   width: 150px;
-  height: 143px;
+  height: 176px;
   overflow: visible;
 }
 
 .finger-guide-palm,
+.finger-guide-palm-cover,
 .finger-guide-finger {
   fill: #fde3cf;
-  stroke: #d9a98b;
-  stroke-width: 2;
+  stroke: #b98668;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+/* 輪郭の外側半分だけが見えるので、指と同じ太さに見えるよう倍にする */
+.finger-guide-palm {
+  stroke-width: 5;
+}
+
+.finger-guide-palm-cover {
+  stroke: none;
+}
+
+.finger-guide-nail {
+  fill: #fbd5cc;
+  stroke: #c99a85;
+  stroke-width: 1.5;
 }
 
 .finger-guide-finger {
@@ -282,16 +299,27 @@ body::before {
   transition: transform 0.12s ease;
 }
 
+/* 指の付け根は手のひらの下に隠れるので、沈みすぎると短い親指や小指が見えなくなる。浅く沈める */
 .finger-guide-finger.is-pressed {
-  transform: translateY(8px) scaleY(0.92);
+  transform: translateY(4px);
 }
 
-/* 文字の長さが変わっても手が動かないように、幅を決めておく */
+/* 文字の長さが変わっても手が動かないように、幅を決めておく。にぎやかな背景の上でも読めるよう白い下地を敷く */
 #finger-guide-caption {
+  box-sizing: border-box;
   width: 240px;
   margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
   text-align: center;
-  color: #555;
+  color: #444;
+}
+
+/* まだキーを押していないときは、空の下地を見せない（場所は空けたままにして手を動かさない） */
+#finger-guide-caption:empty {
+  visibility: hidden;
 }
 
 /* キーの色はすぐに切り替える（色が変わる途中の、どの指か分かりにくい色を見せない） */
