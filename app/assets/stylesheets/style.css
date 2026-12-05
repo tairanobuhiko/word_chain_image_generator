@@ -255,14 +255,12 @@ body::before {
 
 /* ------------------------- */
 /* 指のガイド（#66）。押したキーと、そのキーを押す指を同じ色で光らせる */
+/* 左手・文字・右手の順に横に並べる */
 #finger-guide {
-  text-align: center;
-}
-
-.finger-guide-hands {
   display: flex;
   justify-content: center;
-  gap: 48px;
+  align-items: center;
+  gap: 16px;
 }
 
 .finger-guide-hand {
@@ -288,9 +286,11 @@ body::before {
   transform: translateY(8px) scaleY(0.92);
 }
 
+/* 文字の長さが変わっても手が動かないように、幅を決めておく */
 #finger-guide-caption {
-  min-height: 1.5em;
-  margin: 4px 0 0;
+  width: 240px;
+  margin: 0;
+  text-align: center;
   color: #555;
 }
 

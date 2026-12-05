@@ -91,6 +91,24 @@ RSpec.describe 'キーを押したときの指のガイド', type: :system do
     expect(guide_log.last['transition']).to eq '0s'
   end
 
+  it '補助の文字は左手と右手の間に出て、文字の長さが変わっても手の位置は動かない' do
+    hand_positions = lambda do
+      page.evaluate_script(<<~JS)
+        ['.finger-guide-hand--left', '#finger-guide-caption', '.finger-guide-hand--right']
+          .map((selector) => document.querySelector(selector).getBoundingClientRect())
+          .map((rect) => [Math.round(rect.left), Math.round(rect.right)])
+      JS
+    end
+    find('.key[data-key="k"]').click
+    left, caption, right = hand_positions.call
+    expect(left[1]).to be <= caption[0]
+    expect(caption[1]).to be <= right[0]
+
+    find('.key[data-key="backspace"]').click
+    expect(page).to have_css('#finger-guide-caption', text: 'delete は右手の小指で押す')
+    expect([hand_positions.call.first, hand_positions.call.last]).to eq [left, right]
+  end
+
   it 'PC 幅では手の絵が出て、スマホ・タブレット幅（768px 以下）では出ない' do
     expect(page).to have_css('#finger-guide', visible: :visible)
     page.current_window.resize_to(700, 900)

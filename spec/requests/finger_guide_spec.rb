@@ -41,4 +41,12 @@ RSpec.describe '指のガイドの割り当て', type: :request do
     fingers = Nokogiri::HTML(response.body).css('#finger-guide [data-finger]').map { |finger| finger['data-finger'] }
     expect(fingers.uniq.sort).to eq expected_fingers.keys.sort
   end
+
+  it '指の長さは、中指がいちばん長く、小指がいちばん短い' do
+    heights = Nokogiri::HTML(response.body).css('#finger-guide .finger-guide-hand--left [data-finger]')
+                      .to_h { |finger| [finger['data-finger'], finger['height'].to_f] }
+    expect(heights['left-middle']).to be > heights['left-ring']
+    expect(heights['left-middle']).to be > heights['left-index']
+    expect([heights['left-ring'], heights['left-index']].min).to be > heights['left-pinky']
+  end
 end
