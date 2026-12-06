@@ -92,6 +92,8 @@
         <dialog id="image-modal" class="image-modal" aria-label="できた画像">
           <div class="image-modal-content">
             <div id="generated-image-container"></div>
+            <%# ゲームの終わりのスコア（#5）。中身は game.js が入れる %>
+            <div class="game-score" aria-live="polite"></div>
             <div class="image-modal-buttons">
               <button id="close-image-modal" class="game-button">とじる</button>
             </div>
@@ -102,6 +104,7 @@
       <div id="game-over-popup" class="hidden" style="display: none;">
         <div id="game-over-content">
           <p>ゲーム終了！<br>最後の文字が「ん」で終わってるよ！</p>
+          <div class="game-score" aria-live="polite"></div>
           <button id="generate-image-after-game" class="game-button game-button--primary">画像生成</button>
           <button id="restart-game" class="game-button">もういちど</button>
         </div>

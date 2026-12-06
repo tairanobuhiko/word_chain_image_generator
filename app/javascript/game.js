@@ -122,6 +122,55 @@ function showRemaining({ count, reason }) {
   }
 }
 
+// #################################
+//   ゲームの終わりのスコア（#5）
+// #################################
+// 画面は打った記録を送り、点数・星・ひとこと・内訳はサーバー（Score モデル）が計算して返す
+let missCount = 0; // 打ちまちがい（ローマ字にならない入力）の回数
+let typedWordSeconds = []; // 秒数が分かった単語の、単語ごとの秒数
+let scoreRequested = false; // このゲームのスコアをもう送ったか（1 回のゲームで 1 回だけ送る）
+let lastScore = null; // サーバーから返ってきたスコア
+
+function resetScore() {
+  missCount = 0;
+  typedWordSeconds = [];
+  scoreRequested = false;
+  lastScore = null;
+  renderScore();
+}
+
+// スコアの置き場所（「ん」で終わったときのポップアップと、画像のモーダル画面）に、今のスコアを出す
+function renderScore() {
+  document.querySelectorAll(".game-score").forEach((container) => {
+    container.replaceChildren();
+    if (!lastScore) return;
+    const addLine = (tag, className, text) => {
+      const element = document.createElement(tag);
+      element.className = className;
+      element.textContent = text;
+      container.appendChild(element);
+      return element;
+    };
+    addLine("p", "score-points", `${lastScore.points}点`);
+    const stars = addLine(
+      "p",
+      "score-stars",
+      "★".repeat(lastScore.stars) + "☆".repeat(3 - lastScore.stars)
+    );
+    stars.setAttribute("aria-label", `星 ${lastScore.stars} つ（3 つのうち）`);
+    addLine("p", "score-message", lastScore.message);
+    const breakdown = addLine("ul", "score-breakdown", "");
+    lastScore.breakdown.forEach(({ label, detail, points }) => {
+      const item = document.createElement("li");
+      item.textContent = `${label} ${detail ? `${detail} = ` : ""}${points}点`;
+      breakdown.appendChild(item);
+    });
+    if (lastScore.guest) {
+      addLine("p", "score-note", "ログインすると、スコアのきろくがのこるよ");
+    }
+  });
+}
+
 // できた画像のモーダル画面（#68）が開いているか
 function isImageModalOpen() {
   return document.getElementById("image-modal")?.open === true;
@@ -146,6 +195,7 @@ function setupGameListeners() {
   lastArrowElement = null;
   usedWords = []; // これまでに入力された単語を保持する配列
   shareWords = [];
+  resetScore();
   const remainingElement = document.getElementById("remaining-count");
   remainingCount = null;
   if (remainingElement) {
@@ -405,6 +455,7 @@ function setupGameListeners() {
     // その単語を何秒で打てたかを、単語の下に小さく出す（#73）
     const wordSeconds = takeWordSeconds();
     if (wordSeconds !== null) {
+      typedWordSeconds.push(wordSeconds); // スコアの「はやうち」に使う（#5）
       const wordTime = document.createElement("span");
       wordTime.className = "word-time";
       wordTime.textContent = `${wordSeconds}秒`;
@@ -471,6 +522,7 @@ function setupGameListeners() {
               // 不適切な入力をユーザーに通知
               playNgSound();
               showFeedback("NG!");
+              missCount += 1; // スコアの「まちがい」に数える（#5）
               romajiInput = ""; // 入力をリセット
             }
           }
@@ -530,6 +582,7 @@ function setupGameListeners() {
               // 不適切な入力をユーザーに通知
               playNgSound();
               showFeedback("NG!");
+              missCount += 1; // スコアの「まちがい」に数える（#5）
               romajiInput = ""; // 入力をリセット
             }
           }
@@ -658,8 +711,36 @@ function setupGameListeners() {
     sendWordsToBackend();
   }
 
+  // ゲームの終わり（「ん」で終わったとき、「画像生成」を押したとき）に、スコアを送って出す（#5）
+  function finishGame() {
+    if (scoreRequested || shareWords.length === 0) return;
+    scoreRequested = true;
+    fetch("/scores", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-Token":
+          document.querySelector('meta[name="csrf-token"]')?.content ?? "",
+      },
+      body: JSON.stringify({
+        word_count: shareWords.length,
+        char_count: shareWords.reduce((sum, word) => sum + [...word].length, 0),
+        word_seconds: typedWordSeconds,
+        miss_count: missCount,
+      }),
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((score) => {
+        lastScore = score;
+        renderScore();
+      })
+      .catch((error) => console.error("スコアを出せませんでした:", error));
+  }
+
   function gameOver() {
     stopTypingTime(); // 「ん」で終わったら、タイムを止める（#73）
+    // gameOver は、「ん」で終わる単語をしりとりに足す前に呼ばれる。足し終えてからスコアを送る（#5）
+    queueMicrotask(finishGame);
     const gameOverPopup = document.getElementById("game-over-popup");
     gameOverPopup.style.display = "flex"; // ポップアップを表示
 
@@ -735,6 +816,7 @@ function setupGameListeners() {
     }
     stopGeneratingMessage();
     resetTypingTime();
+    resetScore();
     closeImageModal();
     document.getElementById("show-image-button").hidden = true;
     isGenerated = false;
@@ -803,6 +885,7 @@ function setupGameListeners() {
   function sendWordsToBackend() {
     if (isGenerating || isGenerated) return;
     stopTypingTime(); // 「画像生成」を押したら、タイムを止める（#73）
+    finishGame();
     isGenerating = true;
     updateGenerateImageButtonState();
     const container = document.getElementById("generated-image-container");

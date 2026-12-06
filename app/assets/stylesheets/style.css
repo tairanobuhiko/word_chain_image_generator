@@ -699,7 +699,7 @@ button {
 #generated-image-container img {
   display: block;
   max-width: 100%;
-  max-height: 62vh;
+  max-height: 50vh; /* 下にスコア（#5）とボタンを並べても、画面に収まる高さ */
   border-radius: 12px;
   animation: image-modal-pop 0.4s ease-out;
 }
@@ -714,6 +714,83 @@ button {
     opacity: 1;
     transform: scale(1);
   }
+}
+
+/* ゲームの終わりのスコア（#5）。「ん」で終わったときのポップアップと、画像のモーダル画面に出す */
+.game-score {
+  text-align: center;
+  color: #444;
+}
+
+.game-score:empty {
+  display: none;
+}
+
+.game-score .score-points {
+  margin: 4px 0 0;
+  color: #be185d;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.game-score .score-stars {
+  margin: 0;
+  color: #f59e0b;
+  font-size: 26px;
+  letter-spacing: 4px;
+}
+
+.game-score .score-message {
+  margin: 0 0 6px;
+  color: #be185d;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.game-score .score-breakdown {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.game-score .score-note {
+  margin: 6px 0 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+/* 画像のモーダル画面では、画像とボタンが画面に収まるよう、点数を横に並べて詰める */
+.image-modal .game-score {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 10px;
+}
+
+.image-modal .game-score .score-points {
+  margin: 0;
+  font-size: 22px;
+}
+
+.image-modal .game-score .score-stars {
+  font-size: 20px;
+}
+
+.image-modal .game-score .score-message {
+  margin: 0;
+  font-size: 16px;
+}
+
+.image-modal .game-score .score-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 10px;
+  width: 100%;
+  font-size: 12px;
 }
 
 .image-modal-buttons {
