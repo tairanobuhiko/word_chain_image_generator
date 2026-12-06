@@ -30,18 +30,21 @@ let isSeEnabled = loadSeEnabled();
 document.addEventListener("turbo:load", setupGameListeners);
 
 // 【効果音の ON / OFF】メニューのスイッチ（#69）。どの画面のメニューにもあるので、ゲーム画面かどうかにかかわらず結びつける
+// 切り替えは document で受け取る。画面の準備（turbo:load）より先に切り替えられても、取りこぼさないため
+document.addEventListener("change", (event) => {
+  if (event.target.id !== "se-toggle") return;
+  isSeEnabled = event.target.checked;
+  try {
+    sessionStorage.setItem(SE_SETTING_KEY, String(isSeEnabled));
+  } catch {
+    // 保存先が使えないときは、この画面の中だけで切り替える
+  }
+});
+
+// 画面を開いたら、スイッチの見た目を今の状態に合わせる
 document.addEventListener("turbo:load", () => {
   const seToggle = document.getElementById("se-toggle");
-  if (!seToggle) return;
-  seToggle.checked = isSeEnabled;
-  seToggle.addEventListener("change", () => {
-    isSeEnabled = seToggle.checked;
-    try {
-      sessionStorage.setItem(SE_SETTING_KEY, String(isSeEnabled));
-    } catch {
-      // 保存先が使えないときは、この画面の中だけで切り替える
-    }
-  });
+  if (seToggle) seToggle.checked = isSeEnabled;
 });
 
 // #################################
