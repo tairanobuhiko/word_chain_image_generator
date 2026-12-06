@@ -103,4 +103,61 @@ RSpec.describe GenerationLimit do
       end
     end
   end
+
+  # 今日あと何回作れるか（#74）。上限の判定（.reached）と同じ数え方を使う
+  describe '.remaining' do
+    it 'ゲストは、同じ IP アドレスで作った回数を 3 回から引いた数になる' do
+      create_records(1, user: guest, ip_hash:)
+      create_records(2, user: guest, ip_hash: described_class.hash_ip('203.0.113.6'))
+      remaining = described_class.remaining(user: guest, ip_hash:)
+      expect(remaining.count).to eq 2
+      expect(remaining.reason).to be_nil
+    end
+
+    it 'ログインしているユーザーは、自分が作った回数を 10 回から引いた数になる' do
+      create_records(4, user:)
+      expect(described_class.remaining(user:, ip_hash:).count).to eq 6
+    end
+
+    it '失敗した生成は引かない（#59）' do
+      create_records(2, user:, http_status: 500)
+      expect(described_class.remaining(user:, ip_hash:).count).to eq 10
+    end
+
+    it '自分の残りよりサイト全体の残りが少ないときは、サイト全体の残りになる' do
+      create_records(48, user: FactoryBot.create(:user))
+      expect(described_class.remaining(user:, ip_hash:).count).to eq 2
+    end
+
+    it '管理者は、サイト全体の残りになる' do
+      admin = FactoryBot.create(:user, admin: true)
+      create_records(12, user: admin)
+      expect(described_class.remaining(user: admin, ip_hash:).count).to eq 38
+    end
+
+    it '自分の上限に達すると 0 回で、理由は自分の上限' do
+      create_records(3, user: guest, ip_hash:)
+      remaining = described_class.remaining(user: guest, ip_hash:)
+      expect(remaining.count).to eq 0
+      expect(remaining.reason).to eq :guest
+      expect(described_class.remaining(user:, ip_hash:).reason).to be_nil
+    end
+
+    it 'サイト全体の上限に達すると、だれでも 0 回で、理由はサイト全体' do
+      create_records(50, user: FactoryBot.create(:user))
+      remaining = described_class.remaining(user:, ip_hash:)
+      expect(remaining.count).to eq 0
+      expect(remaining.reason).to eq :site
+    end
+
+    it '回数が上限を超えていても、マイナスにはならない' do
+      create_records(5, user: guest, ip_hash:)
+      expect(described_class.remaining(user: guest, ip_hash:).count).to eq 0
+    end
+
+    it '0 回のときの理由は、上限の判定（.reached）と同じになる' do
+      create_records(10, user:)
+      expect(described_class.remaining(user:, ip_hash:).reason).to eq described_class.reached(user:, ip_hash:)
+    end
+  end
 end
