@@ -90,6 +90,22 @@ RSpec.describe '効果音の ON / OFF をメニューで切り替える', type: 
     expect(page).to have_unchecked_field('タイピングの音を鳴らす')
   end
 
+  # 画面の準備（turbo:load）より先に切り替えられても、取りこぼさない。CI で準備より先に操作されて落ちたため
+  it '画面の準備ができる前に切り替えても、OFF が取りこぼされない' do
+    visit images_gallery_path
+    open_menu
+    # 準備の前の状態をまねる: 処理の付いていない新しいスイッチに置きかえて OFF にし、そのあとで準備の合図を出す
+    page.execute_script(<<~JS)
+      const old = document.getElementById('se-toggle');
+      const fresh = old.cloneNode(true);
+      old.replaceWith(fresh);
+      fresh.click();
+      document.dispatchEvent(new Event('turbo:load'));
+    JS
+    expect(page).to have_unchecked_field('タイピングの音を鳴らす')
+    expect(page.evaluate_script("sessionStorage.getItem('seEnabled')")).to eq 'false'
+  end
+
   it '同じタブで読み込み直しても OFF のままで、新しいタブで開くと ON に戻る' do
     open_game
     open_menu
