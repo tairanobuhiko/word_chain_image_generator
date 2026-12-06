@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_04_162355) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_06_120000) do
   create_table "active_storage_attachments", charset: "utf8", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -53,6 +53,20 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_04_162355) do
     t.index ["user_id"], name: "index_image_generates_on_user_id"
   end
 
+  create_table "scores", charset: "utf8", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "points", null: false
+    t.integer "stars", null: false
+    t.integer "word_count", null: false
+    t.integer "char_count", null: false
+    t.integer "fast_word_count", null: false
+    t.integer "miss_count", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "created_at"], name: "index_scores_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_scores_on_user_id"
+  end
+
   create_table "users", charset: "utf8", force: :cascade do |t|
     t.string "name", null: false
     t.string "email", default: "", null: false
@@ -70,4 +84,5 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_04_162355) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "image_generates", "users"
+  add_foreign_key "scores", "users"
 end
