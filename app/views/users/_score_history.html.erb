@@ -1,0 +1,19 @@
+<%# マイページのスコアの履歴（#5）。本人が自分のページを見たときだけ出す %>
+<section id="score-history" class="mx-auto my-5 w-full max-w-xl rounded-lg bg-pink-50 p-4 shadow shadow-slate-400">
+  <h2 class="mb-2 text-center text-lg font-bold text-pink-700">スコアのきろく</h2>
+  <% if scores.empty? %>
+    <p class="text-center text-gray-700">まだスコアはないよ。しりとりであそんでみよう！</p>
+  <% else %>
+    <p class="score-best mb-3 text-center font-bold text-gray-800">さいこう点：<span class="text-2xl text-pink-700"><%= best_points %>点</span></p>
+    <ul class="divide-y divide-pink-200">
+      <% scores.each do |score| %>
+        <li class="score-history-row flex items-center justify-between gap-2 py-1 text-sm text-gray-800">
+          <span><%= score.created_at.strftime('%-m月%-d日 %H:%M') %></span>
+          <span class="score-history-points font-bold text-pink-700"><%= score.points %>点</span>
+          <span class="text-amber-500" aria-label="星 <%= score.stars %> つ（3 つのうち）"><%= '★' * score.stars %><%= '☆' * (3 - score.stars) %></span>
+          <span>ことば <%= score.word_count %> こ</span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
