@@ -15,29 +15,39 @@ waitingSound.volume = 0.1;
 let keyListenerAdded = false;
 let isGenerating = false; // 画像生成の応答待ちか（連打による重複リクエストを防ぐ）
 let isGenerated = false; // 今の単語で画像を作り終えたか（同じ単語での再生成を防ぐ）
-// 効果音（タイピング音・NG の音）を鳴らすか（#69）。同じタブの中では、画面を移っても読み込み直しても覚えておき、
+// メニューのスイッチの設定（効果音 #69、ナビゲートモード #86）。同じタブの中では、画面を移っても読み込み直しても覚えておき、
 // タブを閉じると ON に戻る（sessionStorage はタブごとに分かれ、タブを閉じると消える）
 const SE_SETTING_KEY = "seEnabled";
-function loadSeEnabled() {
+const NAVIGATE_SETTING_KEY = "navigateEnabled";
+function loadToggleSetting(key) {
   try {
-    return sessionStorage.getItem(SE_SETTING_KEY) !== "false";
+    return sessionStorage.getItem(key) !== "false";
   } catch {
     return true; // 保存先が使えないブラウザでは、いつも ON から始める
   }
 }
-let isSeEnabled = loadSeEnabled();
+function saveToggleSetting(key, value) {
+  try {
+    sessionStorage.setItem(key, String(value));
+  } catch {
+    // 保存先が使えないときは、この画面の中だけで切り替える
+  }
+}
+let isSeEnabled = loadToggleSetting(SE_SETTING_KEY); // 効果音（タイピング音・NG の音）を鳴らすか
+let isNavigateEnabled = loadToggleSetting(NAVIGATE_SETTING_KEY); // 続けて打てるキーを色で案内するか
 
 document.addEventListener("turbo:load", setupGameListeners);
 
-// 【効果音の ON / OFF】メニューのスイッチ（#69）。どの画面のメニューにもあるので、ゲーム画面かどうかにかかわらず結びつける
+// 【メニューのスイッチ】効果音（#69）とナビゲートモード（#86）。どの画面のメニューにもあるので、ゲーム画面かどうかにかかわらず結びつける
 // 切り替えは document で受け取る。画面の準備（turbo:load）より先に切り替えられても、取りこぼさないため
 document.addEventListener("change", (event) => {
-  if (event.target.id !== "se-toggle") return;
-  isSeEnabled = event.target.checked;
-  try {
-    sessionStorage.setItem(SE_SETTING_KEY, String(isSeEnabled));
-  } catch {
-    // 保存先が使えないときは、この画面の中だけで切り替える
+  if (event.target.id === "se-toggle") {
+    isSeEnabled = event.target.checked;
+    saveToggleSetting(SE_SETTING_KEY, isSeEnabled);
+  } else if (event.target.id === "navigate-toggle") {
+    isNavigateEnabled = event.target.checked;
+    saveToggleSetting(NAVIGATE_SETTING_KEY, isNavigateEnabled);
+    if (!isNavigateEnabled) clearRomajiNavigation(); // 打ち途中でも、その場で色を消す
   }
 });
 
@@ -45,7 +55,37 @@ document.addEventListener("change", (event) => {
 document.addEventListener("turbo:load", () => {
   const seToggle = document.getElementById("se-toggle");
   if (seToggle) seToggle.checked = isSeEnabled;
+  const navigateToggle = document.getElementById("navigate-toggle");
+  if (navigateToggle) navigateToggle.checked = isNavigateEnabled;
 });
+
+// #################################
+//   ナビゲートモード（#86）
+// #################################
+// 打ち途中のローマ字（buffer）のあとに打つと、対応表のどれかのローマ字につながる文字の集まりを返す。何も打っていなければ空
+// 例: "k" → a・i・u・e・o（か行）、y（きゃ行）、k（「っ」になる kk）
+function nextRomajiKeys(buffer) {
+  const keys = new Set();
+  if (buffer === "") return keys;
+  Object.keys(romajiToHiraganaMap).forEach((romaji) => {
+    if (romaji.length > buffer.length && romaji.startsWith(buffer)) {
+      keys.add(romaji[buffer.length]);
+    }
+  });
+  return keys;
+}
+
+// 続けて打てるキーに色を付ける（色は押す指の色。style.css の「ナビゲートモード」）
+function showRomajiNavigation(buffer) {
+  const nextKeys = isNavigateEnabled ? nextRomajiKeys(buffer) : new Set();
+  document.querySelectorAll("#keyboard-layout .key").forEach((key) => {
+    key.classList.toggle("is-navigated", nextKeys.has(key.dataset.key));
+  });
+}
+
+function clearRomajiNavigation() {
+  showRomajiNavigation("");
+}
 
 // #################################
 //   タイピングのタイム（#73）
@@ -270,6 +310,7 @@ function setupGameListeners() {
   restartAlwaysButton.addEventListener("click", () => {
     restartGame();
     romajiInput = "";
+    clearRomajiNavigation();
   });
 
   // 単語数カウンタの要素を作成。Turbo が保存した写しから見せた画面には前のバッジが残っているので、消してから作る（#83）
@@ -528,6 +569,7 @@ function setupGameListeners() {
           }
         }
       }
+      showRomajiNavigation(romajiInput); // 続けて打てるキーを案内する（#86）
     });
 
   // 【物理キーボードとの連動】
@@ -605,6 +647,7 @@ function setupGameListeners() {
       if (virtualKeyElement) {
         virtualKeyElement.classList.add("active");
       }
+      showRomajiNavigation(romajiInput); // 続けて打てるキーを案内する（#86）
     }
 
     if (!keyListenerAdded) {
@@ -764,6 +807,7 @@ function setupGameListeners() {
       ) {
         restartGame();
         romajiInput = "";
+        clearRomajiNavigation();
         // イベントリスナーを削除
         restartButton.removeEventListener("click", restartOnAction);
         document.removeEventListener("keydown", restartOnAction);
