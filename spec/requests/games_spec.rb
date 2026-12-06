@@ -100,6 +100,33 @@ describe GamesController, type: :request do
         expect(a_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT'))).not_to have_been_made
       end
 
+      context '今日あと何回作れるか（#74）' do
+        it 'ゲーム画面に、残りの回数が埋め込まれている' do
+          sign_out @user
+          get games_index_path, headers: { 'CF-Connecting-IP' => client_ip }
+          remaining = Nokogiri::HTML(response.body).at_css('#remaining-count')
+          expect(remaining['data-count']).to eq '3'
+          expect(remaining['data-reason']).to eq ''
+        end
+
+        it '画像ができると、1 回減った残りの回数を返す' do
+          post_as_guest(client_ip)
+          expect(response.parsed_body['remaining']).to eq('count' => 2, 'reason' => nil)
+        end
+
+        it '失敗したときは、残りの回数を減らさずに返す' do
+          stub_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT')).to_return(status: 500, body: '')
+          post_as_guest(client_ip)
+          expect(response.parsed_body['remaining']).to eq('count' => 3, 'reason' => nil)
+        end
+
+        it '上限に達しているときは、0 回と理由を返す' do
+          3.times { FactoryBot.create(:image_generate, user: guest, ip_hash: GenerationLimit.hash_ip(client_ip)) }
+          post_as_guest(client_ip)
+          expect(response.parsed_body['remaining']).to eq('count' => 0, 'reason' => 'guest')
+        end
+      end
+
       it '上限に達しているときは、不適切語チェックや翻訳の外部サービスも呼ばない' do
         10.times { FactoryBot.create(:image_generate, user: @user) }
         post games_create_path, params: { words: %w[りす すいか] }
