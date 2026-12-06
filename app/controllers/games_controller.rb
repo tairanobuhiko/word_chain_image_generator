@@ -17,6 +17,9 @@ class GamesController < ApplicationController
   before_action :check_words, only: [:create]
 
   def index
+    # 今日あと何回作れるか（#74）。ゲストのユーザーがいないときは出さない
+    user = current_user || User.guest
+    @remaining = GenerationLimit.remaining(user:, ip_hash: GenerationLimit.hash_ip(client_ip)) if user
   end
 
   def create
@@ -43,6 +46,7 @@ class GamesController < ApplicationController
     image_url = "https://word-chain-image-generator.onrender.com/images/#{image_generate.id}"
     shortened_url = TinyUrlService.shorten(image_url)
     response_body[:image_url] = shortened_url
+    response_body[:remaining] = remaining_now
     render json: response_body, status: (http_status == 200 ? :ok : :internal_server_error)
   end
 
@@ -75,7 +79,13 @@ class GamesController < ApplicationController
   end
 
   def render_limit_error
-    render json: { error: GENERATION_LIMIT_MESSAGES.fetch(@limit_reached) }, status: :too_many_requests
+    render json: { error: GENERATION_LIMIT_MESSAGES.fetch(@limit_reached), remaining: remaining_now },
+           status: :too_many_requests
+  end
+
+  # 今日あと何回作れるか（#74）。画面の表示を、生成のあとの回数に合わせるために返す
+  def remaining_now
+    GenerationLimit.remaining(user: @generation_user, ip_hash: @ip_hash).to_h
   end
 
   # 上限をもう一度確かめてから、生成中の記録を作る。上限に達していれば nil を返す

@@ -100,6 +100,25 @@ function takeWordSeconds() {
   return seconds;
 }
 
+// #################################
+//   今日あと何回画像を作れるか（#74）
+// #################################
+// 数と理由は、サーバーがゲーム画面（#remaining-count の data 属性）と画像生成の応答で渡す。言葉はここで組み立てる
+let remainingCount = null; // 分からないときは null（ボタンを止めない）
+
+function showRemaining({ count, reason }) {
+  const element = document.getElementById("remaining-count");
+  if (!element) return;
+  remainingCount = count;
+  if (count > 0) {
+    element.textContent = `今日あと ${count} 回つくれるよ`;
+  } else if (reason === "site") {
+    element.textContent = "今日はみんなでたくさん作ったので、おしまい。また明日あそんでね";
+  } else {
+    element.textContent = "今日はもうつくれないよ。また明日あそんでね";
+  }
+}
+
 // できた画像のモーダル画面（#68）が開いているか
 function isImageModalOpen() {
   return document.getElementById("image-modal")?.open === true;
@@ -118,6 +137,14 @@ function setupGameListeners() {
   lastArrowElement = null;
   usedWords = []; // これまでに入力された単語を保持する配列
   shareWords = [];
+  const remainingElement = document.getElementById("remaining-count");
+  remainingCount = null;
+  if (remainingElement) {
+    showRemaining({
+      count: Number(remainingElement.dataset.count),
+      reason: remainingElement.dataset.reason || null,
+    });
+  }
   restartOnAction = null;
   isGenerating = false;
   isGenerated = false;
@@ -628,6 +655,7 @@ function setupGameListeners() {
     const generateImageButton = document.getElementById(
       "generate-image-after-game"
     );
+    generateImageButton.disabled = remainingCount === 0; // 今日はもう作れないときは押せない（#74）
 
     generateImageButton.removeEventListener("click", handleGenerateImageClick);
     generateImageButton.addEventListener("click", handleGenerateImageClick);
@@ -788,6 +816,7 @@ function setupGameListeners() {
       .then((response) => response.json())
       .then((data) => {
         stopGeneratingMessage();
+        if (data.remaining) showRemaining(data.remaining); // 失敗や上限のときも、今の残りの回数に合わせる
         playWaitingSound(false);
         if (data.error) {
           throw new Error(data.error);
@@ -881,8 +910,14 @@ function setupGameListeners() {
     const generateImageButton = document.getElementById(
       "generate-image-button"
     );
-    if (usedWords.length < 5 || isGenerating || isGenerated) {
-      generateImageButton.disabled = true; // 単語が5つ未満、生成中、生成済みの場合、ボタンを非活性化
+    // 単語が5つ未満、生成中、生成済み、今日はもう作れない（#74）ときは押せない
+    if (
+      usedWords.length < 5 ||
+      isGenerating ||
+      isGenerated ||
+      remainingCount === 0
+    ) {
+      generateImageButton.disabled = true; // 押せないときは、ボタンを非活性化
     } else {
       generateImageButton.disabled = false; // 配列に要素がある場合、ボタンを活性化
     }
