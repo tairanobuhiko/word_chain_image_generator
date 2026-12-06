@@ -27,15 +27,18 @@
     <meta name="twitter:description" content="しりとりで画像生成を楽しもう" />
     <meta name="twitter:image" content="https://word-chain-image-generator.onrender.com/images/word_chain_image_generator.jpg" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="640x640">
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-97DL6TGER8"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
+    <%# Google アナリティクスは本番だけで読み込む。テストや開発で読み込むと、画面の読み込みが遅れ、本番の閲覧の数字にも入る（#78） %>
+    <% if Rails.env.production? %>
+      <!-- Google tag (gtag.js) -->
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-97DL6TGER8"></script>
+      <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
 
-      gtag('config', 'G-97DL6TGER8');
-    </script>
+        gtag('config', 'G-97DL6TGER8');
+      </script>
+    <% end %>
   </head>
 
   <body>
