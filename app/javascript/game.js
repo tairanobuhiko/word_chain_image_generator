@@ -211,6 +211,13 @@ function renderScore() {
   });
 }
 
+// かな入力モード（日本語 IME）で変換中のキーか（#93）。変換中のキーは、こちらで入力欄に書き足さず IME に任せる
+// 変換中に入力欄を書きかえると、変換中の文字がいったん確定され、打つたびに同じ文字が何度も入るため
+// Chrome では、変換が始まる最初のキーが keyCode 229 のまま「a」などの文字として伝わることがある
+function isImeComposing(event) {
+  return event.isComposing || event.keyCode === 229 || event.key === "Process";
+}
+
 // できた画像のモーダル画面（#68）が開いているか
 function isImageModalOpen() {
   return document.getElementById("image-modal")?.open === true;
@@ -579,6 +586,8 @@ function setupGameListeners() {
       if (isImageModalOpen()) return;
       // メニューの中の操作（効果音のスイッチなど）のキーも、しりとりの入力に入れない（#69）
       if (event.target.closest?.("#js-global-navigation")) return;
+      // かな入力モードで変換中のキーは、IME に任せる（#93）
+      if (isImeComposing(event)) return;
       const typingInput = document.getElementById("typing-input");
       if (
         event.key.length === 1 ||
@@ -672,6 +681,8 @@ function setupGameListeners() {
   document.addEventListener("keydown", function (event) {
     // モーダル画面（#68）やメニュー（#69）の中の space は、ボタンやスイッチを押すために使うので、かなの切り替えに使わない
     if (isImageModalOpen() || event.target.closest?.("#js-global-navigation")) return;
+    // かな入力モードで変換中の space は、漢字への変換に使うので、かなの切り替えに使わない（#93）
+    if (isImeComposing(event)) return;
     if (event.key === " ") {
       // スペースキーが押された場合
       const currentText = typingInput.value;
