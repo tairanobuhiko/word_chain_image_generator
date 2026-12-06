@@ -134,6 +134,12 @@ function setupGameListeners() {
   if (gamePageElement.length === 0) {
     return;
   }
+  // 画面を移る途中などで、同じ画面に turbo:load がもう一度来ても、二重に準備しない（#83）
+  // 二重に準備すると、空のバッジ（小さな円）が増え、キーボードの処理も二重に付いて 1 回で 2 文字入る
+  // 印は属性ではなく JS の値で持つ。属性だと Turbo が保存する写しにも残り、写しから見せた画面で準備できなくなるため
+  const typingGame = document.getElementById("typing-game");
+  if (typingGame.gameInitialized) return;
+  typingGame.gameInitialized = true;
   let romajiInput = ""; // ローマ字入力を蓄積する変数
   const typingInput = document.getElementById("typing-input");
   typingInput.value = "";
@@ -216,7 +222,10 @@ function setupGameListeners() {
     romajiInput = "";
   });
 
-  // 単語数カウンタの要素を作成
+  // 単語数カウンタの要素を作成。Turbo が保存した写しから見せた画面には前のバッジが残っているので、消してから作る（#83）
+  document
+    .querySelectorAll("#word-count, #typing-time")
+    .forEach((badge) => badge.remove());
   const wordCountContainer = document.createElement("div");
   wordCountContainer.id = "word-count";
   document.getElementById("word-chain-status").before(wordCountContainer);
