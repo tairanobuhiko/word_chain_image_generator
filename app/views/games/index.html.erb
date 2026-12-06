@@ -79,6 +79,10 @@
           <%= render 'keyboard_layouts' %>
         </div>
         <%= render 'finger_guide' %>
+        <%# 今日あと何回作れるか（#74）。言葉は game.js で組み立てる %>
+        <% if @remaining %>
+          <p id="remaining-count" data-count="<%= @remaining.count %>" data-reason="<%= @remaining.reason %>" aria-live="polite"></p>
+        <% end %>
         <div class="button-container">
           <button id="generate-image-button" class="game-button game-button--primary">画像生成</button>
           <button id="show-image-button" class="game-button" hidden>画像を見る</button>

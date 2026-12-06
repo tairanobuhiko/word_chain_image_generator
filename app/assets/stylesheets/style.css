@@ -73,6 +73,23 @@ body::before {
   gap: 10px;
 }
 
+/* 今日あと何回画像を作れるか（#74）。にぎやかな背景の上でも読めるよう白い下地を敷く */
+#remaining-count {
+  width: fit-content;
+  margin: 0 auto 8px;
+  padding: 4px 14px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #be185d;
+  font-size: 15px;
+  font-weight: bold;
+  text-align: center;
+}
+
+#remaining-count:empty {
+  display: none;
+}
+
 #word-container {
   margin-bottom: 10px;
 }

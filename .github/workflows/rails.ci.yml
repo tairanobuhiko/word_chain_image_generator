@@ -87,3 +87,4 @@ jobs:
         bundle exec rspec spec/system/generating_message_spec.rb
         bundle exec rspec spec/system/typing_time_spec.rb
         bundle exec rspec spec/requests/google_analytics_spec.rb
+        bundle exec rspec spec/system/remaining_count_spec.rb
