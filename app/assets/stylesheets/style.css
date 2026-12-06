@@ -415,6 +415,14 @@ body::before {
   transform: skew(-15deg);
 }
 
+/* 単語ごとのタイム（#73）。単語の札の下に小さく出す */
+.word-time {
+  display: block;
+  font-size: 11px;
+  color: #555;
+  text-align: center;
+}
+
 .arrow-item {
   transform: skew(-15deg);
 }
@@ -869,7 +877,9 @@ button {
   -webkit-overflow-scrolling: touch;
 }
 
-#word-count {
+/* タイム（#73）は、単語数と同じ形のバッジにして隣に並べる */
+#word-count,
+#typing-time {
   font-family: "Comic Sans MS", cursive;
   font-size: 20px;
   font-weight: bold;
@@ -900,7 +910,12 @@ button {
   }
 }
 
-#word-count:hover {
+#typing-time {
+  margin-left: 8px;
+}
+
+#word-count:hover,
+#typing-time:hover {
   transform: scale(1.1) skewX(-10deg);
   cursor: default;
 }
@@ -1075,7 +1090,8 @@ button {
     font-family: Arial, "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
   }
 
-  #word-count {
+  #word-count,
+  #typing-time {
     font-family: "Mochiy Pop One", sans-serif;
     text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
   }
