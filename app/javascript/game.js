@@ -619,6 +619,7 @@ function setupGameListeners() {
     while (wordChainStatus.firstChild) {
       wordChainStatus.removeChild(wordChainStatus.firstChild);
     }
+    stopGeneratingMessage();
     closeImageModal();
     document.getElementById("show-image-button").hidden = true;
     isGenerated = false;
@@ -650,12 +651,46 @@ function setupGameListeners() {
     .getElementById("show-image-button")
     .addEventListener("click", openImageModal);
 
+  // 画像の生成中に出す言葉（#71）。待っている間、数秒ごとに入れ替える
+  const GENERATING_MESSAGES = [
+    "絵をかいているよ…",
+    "しりとりのことばをならべているよ…",
+    "色をぬっているよ…",
+    "もうすこしでできるよ…",
+  ];
+  const GENERATING_MESSAGE_INTERVAL = 4000; // 言葉を入れ替える間隔（ミリ秒）
+  const GENERATING_ESTIMATE_SECONDS = 30; // 待ち時間の目安（本番の待ち時間から決める）
+  let generatingMessageTimer = null;
+
+  // 入れ替わる言葉は読み上げると 4 秒ごとにしゃべり続けるので、読み上げソフトには目安の文だけを伝える
+  function showGeneratingMessage(container) {
+    container.innerHTML = `
+      <div class="generating" role="status">
+        <div class="loader"></div>
+        <p class="generating-message" aria-hidden="true">${GENERATING_MESSAGES[0]}</p>
+        <p class="generating-estimate">絵ができるまで${GENERATING_ESTIMATE_SECONDS}秒くらいかかるよ</p>
+      </div>
+    `;
+    let index = 0;
+    stopGeneratingMessage();
+    generatingMessageTimer = setInterval(() => {
+      index = (index + 1) % GENERATING_MESSAGES.length;
+      const message = container.querySelector(".generating-message");
+      if (message) message.textContent = GENERATING_MESSAGES[index];
+    }, GENERATING_MESSAGE_INTERVAL);
+  }
+
+  function stopGeneratingMessage() {
+    clearInterval(generatingMessageTimer);
+    generatingMessageTimer = null;
+  }
+
   function sendWordsToBackend() {
     if (isGenerating || isGenerated) return;
     isGenerating = true;
     updateGenerateImageButtonState();
     const container = document.getElementById("generated-image-container");
-    container.innerHTML = '<div class="loader"></div>';
+    showGeneratingMessage(container);
     // 前に作った画像のボタンは、新しい画像の生成中には出さない
     document
       .querySelectorAll("#image-modal .download-button, #image-modal .share-button")
@@ -676,6 +711,7 @@ function setupGameListeners() {
     })
       .then((response) => response.json())
       .then((data) => {
+        stopGeneratingMessage();
         playWaitingSound(false);
         if (data.error) {
           throw new Error(data.error);
@@ -745,6 +781,7 @@ function setupGameListeners() {
         openImageModal(); // 待っている間に閉じていても、できたら開く
       })
       .catch((error) => {
+        stopGeneratingMessage();
         console.error("エラーが発生しました:", error);
         isGenerating = false; // エラーのときは、もう一度押せるようにする
         updateGenerateImageButtonState();

@@ -607,6 +607,39 @@ button {
   animation: spin 2s linear infinite;
 }
 
+/* 画像の生成中に出す言葉（#71） */
+.generating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.generating .loader {
+  margin-bottom: 12px;
+}
+
+/* 失敗の言葉に付けている #generated-image-container p の丸い背景と余白は、生成中の言葉には付けない */
+#generated-image-container .generating-message,
+#generated-image-container .generating-estimate {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+
+#generated-image-container .generating-message {
+  margin: 0 0 8px;
+  color: #be185d;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+#generated-image-container .generating-estimate {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
 #generated-image-container {
   display: flex;
   justify-content: center;
