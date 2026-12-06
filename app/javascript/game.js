@@ -45,6 +45,62 @@ document.addEventListener("turbo:load", () => {
 });
 
 // #################################
+//   タイピングのタイム（#73）
+// #################################
+// 最初の文字を打ったときにスタートし、1 秒ずつ数え上げる。「ん」で終わったときと「画像生成」を押したときに止める
+// キー入力の処理は最初の 1 回だけ登録されるので、状態はファイルの直下に置き、表示の要素は毎回 id で探す
+let typingStartedAt = null; // スタートした時刻（ミリ秒）
+let typingStoppedAt = null; // 止めた時刻（ミリ秒）
+let lastWordAt = null; // 前に単語が足された時刻。単語ごとのタイムはここから数える
+let typingTimer = null;
+
+function elapsedSeconds(from, to) {
+  return Math.floor((to - from) / 1000);
+}
+
+function updateTypingTime() {
+  const typingTime = document.getElementById("typing-time");
+  if (!typingTime) return;
+  const seconds =
+    typingStartedAt === null
+      ? 0
+      : elapsedSeconds(typingStartedAt, typingStoppedAt ?? Date.now());
+  typingTime.textContent = `タイム: ${seconds}秒`;
+}
+
+function startTypingTime() {
+  if (typingStartedAt !== null) return;
+  typingStartedAt = Date.now();
+  lastWordAt = typingStartedAt;
+  // 1 秒ごとだと、表示が切り替わる時刻と秒の区切りがずれて遅れて見えるので、細かめに表示を更新する
+  typingTimer = setInterval(updateTypingTime, 250);
+}
+
+function stopTypingTime() {
+  if (typingStartedAt === null || typingStoppedAt !== null) return;
+  typingStoppedAt = Date.now();
+  clearInterval(typingTimer);
+  updateTypingTime();
+}
+
+function resetTypingTime() {
+  clearInterval(typingTimer);
+  typingStartedAt = null;
+  typingStoppedAt = null;
+  lastWordAt = null;
+  updateTypingTime();
+}
+
+// 前に単語が足されてから（1 つめはスタートから）何秒たったかを返し、区切りを今に動かす。まだスタートしていなければ null
+function takeWordSeconds() {
+  if (lastWordAt === null) return null;
+  const now = Date.now();
+  const seconds = elapsedSeconds(lastWordAt, now);
+  lastWordAt = now;
+  return seconds;
+}
+
+// #################################
 //   今日あと何回画像を作れるか（#74）
 // #################################
 // 数と理由は、サーバーがゲーム画面（#remaining-count の data 属性）と画像生成の応答で渡す。言葉はここで組み立てる
@@ -162,6 +218,12 @@ function setupGameListeners() {
   wordCountContainer.id = "word-count";
   document.getElementById("word-chain-status").before(wordCountContainer);
   updateWordCount();
+
+  // タイムの要素を、単語数カウンタの隣に作成（#73）
+  const typingTimeContainer = document.createElement("div");
+  typingTimeContainer.id = "typing-time";
+  wordCountContainer.after(typingTimeContainer);
+  resetTypingTime();
 
   // フィードバックメッセージを表示する関数
   function showFeedback(msg) {
@@ -328,6 +390,14 @@ function setupGameListeners() {
     const phraseElement = document.createElement("div");
     phraseElement.textContent = phrase;
     phraseElement.className = "word-item";
+    // その単語を何秒で打てたかを、単語の下に小さく出す（#73）
+    const wordSeconds = takeWordSeconds();
+    if (wordSeconds !== null) {
+      const wordTime = document.createElement("span");
+      wordTime.className = "word-time";
+      wordTime.textContent = `${wordSeconds}秒`;
+      phraseElement.appendChild(wordTime);
+    }
     wordChainStatus.appendChild(phraseElement);
 
     // 新しい矢印の作成（ただし表示はしない）
@@ -372,6 +442,7 @@ function setupGameListeners() {
           // スペースキーがクリックされた場合、カナのトグルを実行
           typingInput.value = toggleKana(typingInput.value);
         } else {
+          startTypingTime(); // 最初の文字でタイムを数え始める（#73）
           romajiInput += keyValue;
           let { match, remainder } = convertRomajiToHiragana(romajiInput);
 
@@ -429,6 +500,7 @@ function setupGameListeners() {
         const key = event.key.toLowerCase();
         // 特定のキー(コントロールキーなど)を無視
         if (key.length === 1 && key.match(/[a-z]/i)) {
+          startTypingTime(); // 最初の文字でタイムを数え始める（#73）
           romajiInput += key;
           let { match, remainder } = convertRomajiToHiragana(romajiInput);
           if (match) {
@@ -455,6 +527,7 @@ function setupGameListeners() {
         }
 
         if (key === "-") {
+          startTypingTime();
           event.preventDefault(); // デフォルトのイベントをキャンセル
           typingInput.value += "ー";
         }
@@ -574,6 +647,7 @@ function setupGameListeners() {
   }
 
   function gameOver() {
+    stopTypingTime(); // 「ん」で終わったら、タイムを止める（#73）
     const gameOverPopup = document.getElementById("game-over-popup");
     gameOverPopup.style.display = "flex"; // ポップアップを表示
 
@@ -648,6 +722,7 @@ function setupGameListeners() {
       wordChainStatus.removeChild(wordChainStatus.firstChild);
     }
     stopGeneratingMessage();
+    resetTypingTime();
     closeImageModal();
     document.getElementById("show-image-button").hidden = true;
     isGenerated = false;
@@ -715,6 +790,7 @@ function setupGameListeners() {
 
   function sendWordsToBackend() {
     if (isGenerating || isGenerated) return;
+    stopTypingTime(); // 「画像生成」を押したら、タイムを止める（#73）
     isGenerating = true;
     updateGenerateImageButtonState();
     const container = document.getElementById("generated-image-container");
