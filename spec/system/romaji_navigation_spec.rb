@@ -13,10 +13,6 @@ RSpec.describe 'ナビゲートモード', type: :system do
     all('#keyboard-layout .key.is-navigated').map { |key| key['data-key'] }.sort
   end
 
-  def open_menu
-    find('#js-hamburger').click
-  end
-
   it '何も打っていないときは、どのキーにも色を付けない' do
     expect(navigated_keys).to be_empty
   end
@@ -63,14 +59,14 @@ RSpec.describe 'ナビゲートモード', type: :system do
     open_menu
     expect(page).to have_checked_field('次に打てるキーを色で表示')
     uncheck '次に打てるキーを色で表示'
-    open_menu
+    close_menu
     find('#typing-input').send_keys('k')
     sleep 0.3
     expect(navigated_keys).to be_empty
 
     open_menu
     check '次に打てるキーを色で表示'
-    open_menu
+    close_menu
     find('#typing-input').send_keys('y')
     expect(page).to have_css('#keyboard-layout .key.is-navigated', count: 3)
   end

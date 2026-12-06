@@ -9,6 +9,7 @@ require 'webmock'
 # localhost（テスト用のサーバーとブラウザの操作）以外への通信は止める。外部サービスの差しかえ漏れがあれば、テストが落ちて分かる（#79）
 WebMock.disable_net_connect!(allow_localhost: true)
 require_relative 'support/external_services'
+require_relative 'support/menu_helpers'
 # Add additional requires below this line. Rails is not loaded until this point!
 
 # Requires supporting ruby files with custom matchers and macros, etc, in
