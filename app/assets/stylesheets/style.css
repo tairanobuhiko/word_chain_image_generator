@@ -332,6 +332,36 @@ body::before {
   visibility: hidden;
 }
 
+/* ナビゲートモード（#86）。ローマ字の打ち途中に、続けて打てるキーを、押す指の色の枠線と薄い背景で案内する
+   押したキーを光らせる指のガイド（is-guided）を優先したいので、その指定より前に書く */
+#keyboard-layout .key.is-navigated[data-finger$="pinky"] {
+  border-color: #f48fb1;
+  background: #fce4ec;
+}
+
+#keyboard-layout .key.is-navigated[data-finger$="ring"] {
+  border-color: #ffb74d;
+  background: #fff3e0;
+}
+
+#keyboard-layout .key.is-navigated[data-finger$="middle"] {
+  border-color: #81c784;
+  background: #e8f5e9;
+}
+
+#keyboard-layout .key.is-navigated[data-finger$="index"] {
+  border-color: #64b5f6;
+  background: #e3f2fd;
+}
+
+/* 色はすぐに切り替える（押したキーの指のガイドと同じく、色が変わる途中の、どの指か分かりにくい色を見せない） */
+#keyboard-layout .key.is-navigated {
+  border-width: 2px;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
+}
+
 /* キーの色はすぐに切り替える（色が変わる途中の、どの指か分かりにくい色を見せない） */
 #keyboard-layout .key.is-guided {
   color: #333;

@@ -12,10 +12,6 @@ RSpec.describe '効果音の ON / OFF をメニューで切り替える', type: 
     find('#close-how-to-play-icon', wait: 10).click
   end
 
-  def open_menu
-    find('#js-hamburger').click
-  end
-
   # 鳴らした音を数えられるように、音を鳴らす処理を記録に置きかえる
   def record_sounds
     page.execute_script(<<~JS)
@@ -56,7 +52,7 @@ RSpec.describe '効果音の ON / OFF をメニューで切り替える', type: 
     record_sounds
     open_menu
     uncheck 'タイピングの音を鳴らす'
-    open_menu
+    close_menu
     find('.key[data-key="k"]').click
     expect(typing_sounds).to eq 0
   end
@@ -67,7 +63,7 @@ RSpec.describe '効果音の ON / OFF をメニューで切り替える', type: 
     open_menu
     uncheck 'タイピングの音を鳴らす'
     check 'タイピングの音を鳴らす'
-    open_menu
+    close_menu
     find('.key[data-key="k"]').click
     expect(typing_sounds).to eq 1
   end
