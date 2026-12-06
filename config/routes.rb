@@ -8,4 +8,5 @@ Rails.application.routes.draw do
   root to: 'games#index'
   resources :images, only: [:index, :destroy, :show]
   resources :users, only: :show
+  resources :scores, only: :create
 end
