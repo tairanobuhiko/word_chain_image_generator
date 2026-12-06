@@ -354,8 +354,12 @@ body::before {
   background: #e3f2fd;
 }
 
+/* 色はすぐに切り替える（押したキーの指のガイドと同じく、色が変わる途中の、どの指か分かりにくい色を見せない） */
 #keyboard-layout .key.is-navigated {
   border-width: 2px;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
 }
 
 /* キーの色はすぐに切り替える（色が変わる途中の、どの指か分かりにくい色を見せない） */
