@@ -17,11 +17,9 @@ RSpec.describe 'config/storage.yml の supabase' do
     }
     original = env.keys.index_with { |key| ENV[key] }
     env.each { |key, value| ENV[key] = value }
-    # rails_helper の net_http_connect_on_start: true のままだと、AWS SDK がスタブとの照合前に本物の接続を始めるため止める
-    WebMock.disable_net_connect!
+    # 外への通信は rails_helper で止めている（#79）。止めたままにしないと、AWS SDK がスタブとの照合前に本物の接続を始める
     example.run
   ensure
-    WebMock.allow_net_connect!(net_http_connect_on_start: true)
     original.each { |key, value| ENV[key] = value }
   end
 
