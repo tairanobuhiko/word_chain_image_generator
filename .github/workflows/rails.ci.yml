@@ -95,3 +95,4 @@ jobs:
         bundle exec rspec spec/system/score_spec.rb
         bundle exec rspec spec/requests/user_scores_spec.rb
         bundle exec rspec spec/system/romaji_navigation_spec.rb
+        bundle exec rspec spec/system/ime_composition_spec.rb
