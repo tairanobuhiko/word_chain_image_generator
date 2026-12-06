@@ -90,3 +90,7 @@ jobs:
         bundle exec rspec spec/system/remaining_count_spec.rb
         bundle exec rspec spec/requests/external_services_spec.rb
         bundle exec rspec spec/system/game_setup_twice_spec.rb
+        bundle exec rspec spec/models/score_spec.rb
+        bundle exec rspec spec/requests/scores_spec.rb
+        bundle exec rspec spec/system/score_spec.rb
+        bundle exec rspec spec/requests/user_scores_spec.rb

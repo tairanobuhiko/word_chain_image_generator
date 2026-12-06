@@ -1,4 +1,5 @@
 <div class="mx-1 my-5 font-bold text-xl flex justify-center"><%= link_to @user.name, user_path(@user) %>さんのページ</div>
+<%= render 'score_history', scores: @scores, best_points: @best_points if @scores %>
 <div class="flex justify-between grid-flow-col m-1">
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
     <% @images.each do |image| %>
