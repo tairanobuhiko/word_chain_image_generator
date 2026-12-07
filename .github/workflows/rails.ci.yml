@@ -103,3 +103,4 @@ jobs:
         bundle exec rspec spec/system/word_chain_chips_spec.rb
         bundle exec rspec spec/requests/pwa_spec.rb spec/system/pwa_spec.rb
         bundle exec rspec spec/system/kana_mode_spec.rb
+        bundle exec rspec spec/system/touch_zoom_spec.rb

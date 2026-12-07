@@ -20,6 +20,9 @@
 html {
   position: relative;
   min-height: 100%;
+  /* スマホで画面のキーボードやボタンを続けて押しても、画面がズームしない（#115）
+     ダブルタップズームだけを止め、指 2 本で広げるズームとスクロールは残す */
+  touch-action: manipulation;
 }
 
 .contents {
@@ -1599,4 +1602,11 @@ button {
   color: #6b7280;
   font-size: 13px;
   text-align: center;
+}
+
+/* 画面のキーボード（#115）。連打や長押しで、キーの文字（「space」など）が選ばれたり、コピーのメニューが出たりしないようにする */
+#keyboard-container {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
