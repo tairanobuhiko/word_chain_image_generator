@@ -79,15 +79,30 @@ RSpec.describe 'キーボードの上の知らせ', type: :system do
     expect(under).to eq 'keyboard'
   end
 
+  # 時間はブラウザの中で測る。テストの側の sleep だけで測ると、全テストのように重いときにずれて落ちる
+  # 2 つめの知らせは、1 つめのタイマーが動く前に出す。あとから出すと、前のタイマーが新しい知らせを消す不具合を見落とす
   it '続けて知らせが出ると、前の知らせは消え、新しい知らせが 2 秒出続ける' do
-    find('#typing-input').send_keys('xqz')
-    expect(page).to have_css('#feedback-message.is-shown', text: 'NG!')
-    sleep 1.2
     type_word('ringo')
     type_word('kame')
-    expect(find('#feedback-message')).to have_text(/\A「ご」から始めてね！\z/)
-    sleep 1.2 # 最初の知らせから 2.4 秒。前の知らせの 2 秒で消されていない
-    expect(page).to have_css('#feedback-message.is-shown', text: '「ご」から始めてね！', wait: 0)
+    expect(page).to have_css('#feedback-message.is-shown', text: '「ご」から始めてね！')
+    page.execute_script('window.firstFeedbackSeenAt = performance.now()') # 1 つめの知らせの 2 秒は、ここまでに数え始めている
+    sleep 0.8
+    find('#typing-input').send_keys('xqz')
+    expect(find('#feedback-message')).to have_text(/\ANG!\z/) # 前の知らせは残らず、入れかわる
+    second_after = page.evaluate_script('performance.now() - window.firstFeedbackSeenAt')
+    expect(second_after).to be < 1800 # 1 つめのタイマーが動く前に、2 つめが出ている
+
+    # 1 つめの知らせの 2 秒が過ぎるまで待ってから確かめる。前の知らせのタイマーが、新しい知らせを消していない
+    shown = page.evaluate_async_script(<<~JS)
+      const done = arguments[arguments.length - 1];
+      const check = () => {
+        if (performance.now() < window.firstFeedbackSeenAt + 2100) return setTimeout(check, 20);
+        const message = document.getElementById('feedback-message');
+        done([message.classList.contains('is-shown'), message.textContent]);
+      };
+      check();
+    JS
+    expect(shown).to eq [true, 'NG!']
   end
 
   it '2 秒たつと知らせは消える' do

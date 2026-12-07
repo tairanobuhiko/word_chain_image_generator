@@ -100,3 +100,4 @@ jobs:
         bundle exec rspec spec/system/feedback_message_spec.rb
         bundle exec rspec spec/system/single_char_rule_spec.rb
         bundle exec rspec spec/system/menu_scroll_spec.rb
+        bundle exec rspec spec/system/word_chain_chips_spec.rb
