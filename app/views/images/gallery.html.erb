@@ -23,9 +23,7 @@
                 </p>
                 <p class="truncate text-sm text-gray-500">作成日時：<%= l img.created_at %></p>
               </div>
-              <div class="flex items-end gap-2">
-                <span class="gallery-word-chain overflow-x-auto w-full whitespace-nowrap text-xs sm:text-sm bg-pink-100 mt-2 py-3 px-2 font-bold text-gray-800 rounded-sm lg:text-lg shadow shadow-slate-500"><%= img.word_chain.gsub(",", " ▷ ") %></span>
-              </div>
+              <%= render 'shared/word_chain', word_chain: img.word_chain, extra_class: 'gallery-word-chain mt-2' %>
             </div>
           </div>
         <% end %>

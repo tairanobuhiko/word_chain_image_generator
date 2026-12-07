@@ -10,7 +10,7 @@
         <div class="flex justify-between">
           <div class="text-gray-800 flex flex-col items-end">作成日時：<%= l image.created_at %></div>
         </div>
-        <div class="text-xs sm:text-sm bg-pink-100 mt-2 py-3 px-2 font-bold text-gray-800 rounded-sm lg:text-lg text-nowrap overflow-x-auto shadow shadow-slate-500"><%= image.word_chain.gsub(",", " ▷ ") %></div>
+        <%= render 'shared/word_chain', word_chain: image.word_chain, extra_class: 'mt-2' %>
       </div>
     <% end %>
   </div>

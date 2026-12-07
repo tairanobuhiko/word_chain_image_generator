@@ -1,13 +1,12 @@
-<div class="py-6 sm:py-8 lg:py-12">
+<%# 画像・作者・日付・単語の並びを、スクロールせずに 1 画面に収める（#90）。PC 幅（768px 以上）では画像の右に並べる %>
+<div class="py-6 sm:py-8">
   <div class="mx-auto max-w-screen-xl px-4 md:px-8">
-    <div class="grid-cols-2 gap-8 md:grid-cols-2 lg:gap-12">
-      <div>
-        <div class="md:animate-rotate-in-ver h-full overflow-hidden rounded-lg bg-gray-100 shadow shadow-slate-500 md:h-auto">
-              <%= image_tag @image.image, class: "h-full w-full object-cover object-center" %>
-        </div>
+    <div class="image-detail">
+      <div class="image-detail__picture md:animate-rotate-in-ver overflow-hidden rounded-lg bg-gray-100 shadow shadow-slate-500">
+        <%= image_tag @image.image, class: "image-detail__img" %>
       </div>
-      
-      <div class="pt-3">
+
+      <div class="image-detail__info">
         <div class="flex justify-between mb-3">
           <div class="inline-block">
             <%= link_to(request.referrer || root_path, class: "inline-block rounded-lg bg-pink-500 px-8 py-3 text-center text-sm font-semibold text-white outline-none ring-pink-300 transition duration-100 hover:bg-pink-600 focus-visible:ring active:bg-pink-700 md:text-base shadow-lg shadow-slate-500") do %>
@@ -24,9 +23,7 @@
             <p><%= l @image.created_at %></p>
           </div>
         </div>
-        <div class="flex px-1 bg-pink-200 mx-auto py-3 bg-opacity-50 lg:px-8 text-nowrap overflow-x-auto shadow shadow-slate-500">
-          <div class="text-sm sm:text-lg font-bold text-gray-800 w-full text-center"><%= @image.word_chain.gsub(",", " ▷ ") %></div>
-        </div>
+        <%= render 'shared/word_chain', word_chain: @image.word_chain, wrap: true %>
       </div>
     </div>
   </div>

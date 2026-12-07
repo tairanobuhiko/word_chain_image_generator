@@ -1,0 +1,14 @@
+<%# 単語の並びを、丸いチップと矢印で見せる（#90）。ギャラリー・詳細ページ・マイページで同じ部品を使う
+    word_chain: 「りす,すいか」のようにカンマで区切った単語の並び
+    wrap: true なら折り返す（詳細ページ）。false なら 1 行のまま横にスクロールし、カードの帯の高さをそろえる（ギャラリー・マイページ）
+    extra_class: 外側に足す class
+    読み上げソフトには番号つきの一覧として単語だけを伝え、矢印は飾りとして読まない %>
+<% words = word_chain.to_s.split(",").map(&:strip).reject(&:empty?) %>
+<ol class="word-chain <%= local_assigns[:wrap] ? 'word-chain--wrap' : 'word-chain--scroll' %> <%= local_assigns[:extra_class] %>" aria-label="しりとりのことば">
+  <% words.each_with_index do |word, index| %>
+    <li class="word-chain__item">
+      <% if index.positive? %><span class="word-chain__arrow" aria-hidden="true">▶</span><% end %>
+      <span class="word-chain__chip"><%= word %></span>
+    </li>
+  <% end %>
+</ol>

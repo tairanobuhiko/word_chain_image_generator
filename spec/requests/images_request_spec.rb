@@ -6,6 +6,13 @@ RSpec.describe 'Images', type: :request do
     sign_in @image.user
   end
 
+  # 単語の並びは、単語ごとのチップで出る（#90）
+  def expect_word_chips(body)
+    @image.word_chain.split(',').map(&:strip).each do |word|
+      expect(body).to include(%(<span class="word-chain__chip">#{word}</span>))
+    end
+  end
+
   describe 'GET #gallery' do
     it 'galleryアクションへリクエストをすると正常にレスポンスが返ってくる' do
       get images_gallery_path
@@ -13,7 +20,7 @@ RSpec.describe 'Images', type: :request do
     end
     it 'galleryアクションへリクエストするとレスポンスにしりとりの結果が存在する' do
       get images_gallery_path
-      expect(response.body).to include(@image.word_chain.gsub(',', ' ▷ '))
+      expect_word_chips(response.body)
     end
     it 'galleryアクションへリクエストするとレスポンスに画像が存在する' do
       get images_gallery_path
@@ -29,7 +36,7 @@ RSpec.describe 'Images', type: :request do
     end
     it 'showアクションにリクエストするとレスポンスにしりとりの単語が含まれる' do
       get image_path(@image)
-      expect(response.body).to include(@image.word_chain.gsub(',', ' ▷ '))
+      expect_word_chips(response.body)
     end
     it 'showアクションにリクエストするとレスポンスに画像が含まれる' do
       get image_path(@image)
