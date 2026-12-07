@@ -337,11 +337,20 @@ function setupGameListeners() {
   resetTypingTime();
 
   // フィードバックメッセージを表示する関数
-  function showFeedback(msg) {
+  // 知らせをキーボードの上に 2 秒出す（#88）。kind は "typo"（打ちまちがい・赤）か "rule"（しりとりの決まり・オレンジ）
+  // 続けて出たときは前の知らせを消し、新しい知らせの 2 秒を数え直す
+  let feedbackTimer = null;
+  function showFeedback(msg, kind = "rule") {
     const feedbackMessage = document.getElementById("feedback-message");
-    feedbackMessage.innerHTML = msg.replace(/\n/g, "<br>"); // メッセージを表示、\n を <br> に置換
-    setTimeout(() => {
-      feedbackMessage.textContent = ""; // 2秒後にメッセージを消去
+    clearTimeout(feedbackTimer);
+    feedbackMessage.classList.remove("is-shown");
+    void feedbackMessage.offsetWidth; // ふくらむ動きを、はじめからやり直す
+    feedbackMessage.textContent = msg;
+    feedbackMessage.dataset.kind = kind;
+    feedbackMessage.classList.add("is-shown");
+    feedbackTimer = setTimeout(() => {
+      feedbackMessage.classList.remove("is-shown");
+      feedbackMessage.textContent = "";
     }, 2000);
   }
 
@@ -570,7 +579,7 @@ function setupGameListeners() {
             if (!waitingForMoreInput) {
               // 不適切な入力をユーザーに通知
               playNgSound();
-              showFeedback("NG!");
+              showFeedback("NG!", "typo");
               missCount += 1; // スコアの「まちがい」に数える（#5）
               romajiInput = ""; // 入力をリセット
             }
@@ -633,7 +642,7 @@ function setupGameListeners() {
             if (!waitingForMoreInput) {
               // 不適切な入力をユーザーに通知
               playNgSound();
-              showFeedback("NG!");
+              showFeedback("NG!", "typo");
               missCount += 1; // スコアの「まちがい」に数える（#5）
               romajiInput = ""; // 入力をリセット
             }

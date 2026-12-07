@@ -69,6 +69,8 @@
         <input type="text" id="typing-input" placeholder="英字モードであそんでね" autofocus>
         <div id="keyboard-container">
           <%= render 'keyboard_layouts' %>
+          <%# NG や「〇から始めてね！」の知らせ。キーボードの上の方に重ねて出す。押す操作は下のキーに通す（#88） %>
+          <p id="feedback-message" role="status" aria-live="polite" aria-atomic="true"></p>
         </div>
         <%= render 'finger_guide' %>
         <%# 今日あと何回作れるか（#74）。言葉は game.js で組み立てる %>
@@ -91,7 +93,6 @@
             </div>
           </div>
         </dialog>
-          <p id="feedback-message"></p>
       </div>
       <div id="game-over-popup" class="hidden" style="display: none;">
         <div id="game-over-content">

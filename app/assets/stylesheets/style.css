@@ -100,11 +100,66 @@ body::before {
   margin-bottom: 10px;
 }
 
+/* キーボードの上の知らせ（#88）。キーボードに重ねるので場所を取らず、押す操作は下のキーに通す */
+#keyboard-container {
+  position: relative;
+}
+
 #feedback-message {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  margin: 0 auto;
+  padding: 8px 20px;
+  border-radius: 16px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  color: #fff;
   font-family: "Mochiy Pop One", sans-serif;
-  font-size: 30px;
-  color: red;
+  font-size: 24px;
   font-weight: bold;
+  text-align: center;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+#feedback-message.is-shown {
+  visibility: visible;
+  animation: feedbackPop 0.2s ease-out;
+}
+
+#feedback-message[data-kind="typo"] {
+  background-color: #be123c;
+}
+
+#feedback-message[data-kind="rule"] {
+  background-color: #c2410c;
+}
+
+/* 透明からは始めない。出た瞬間から読めるようにする（ページの文字を読むテストも、出た直後に見つけられる） */
+@keyframes feedbackPop {
+  from {
+    transform: scale(0.6);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #feedback-message.is-shown {
+    animation: none;
+  }
+}
+
+@media (max-width: 480px) {
+  #feedback-message {
+    font-size: 18px;
+    padding: 6px 14px;
+  }
 }
 
 /* キーボードデザイン */
