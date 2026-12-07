@@ -84,7 +84,7 @@ RSpec.describe 'ゲームの終わりのスコア', type: :system do
       open_game
       play_until_nn
       expect(page).to have_css('#game-over-content .game-score', text: '680点')
-      within('#game-over-content') { click_on('画像生成') }
+      within_game_over_popup { click_on('画像生成') }
       expect(page).to have_css('#image-modal .game-score', text: '680点')
       expect(user.scores.count).to eq 1
     end
@@ -93,7 +93,7 @@ RSpec.describe 'ゲームの終わりのスコア', type: :system do
       open_game
       play_until_nn
       expect(page).to have_css('#game-over-content .game-score', text: '680点')
-      within('#game-over-content') { click_on('もういちど') }
+      within_game_over_popup { click_on('もういちど') }
       expect(page).to have_no_css('.game-score', text: '点', visible: :all)
       play_until_nn
       expect(page).to have_css('#game-over-content .game-score', text: '680点')

@@ -128,7 +128,7 @@ RSpec.describe 'できた画像を見せるモーダル画面', type: :system do
     find('#close-how-to-play-icon').click
     fill_in 'typing-input', with: 'みかん'
     click_on('return')
-    within('#game-over-content') { click_on('画像生成') }
+    within_game_over_popup { click_on('画像生成') }
     expect(page).to have_css('#image-modal[open] img', wait: 180)
   end
 
@@ -137,7 +137,7 @@ RSpec.describe 'できた画像を見せるモーダル画面', type: :system do
     find('#close-how-to-play-icon').click
     fill_in 'typing-input', with: 'みかん'
     click_on('return')
-    within('#game-over-content') { click_on('画像生成') }
+    within_game_over_popup { click_on('画像生成') }
     expect(page).to have_css('#image-modal[open] img', wait: 180)
     find('#image-modal').send_keys(:enter)
     expect(page).to have_css('#word-chain-status-container', text: 'みかん')
