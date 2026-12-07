@@ -16,10 +16,11 @@ waitingSound.volume = 0.1;
 let keyListenerAdded = false;
 let isGenerating = false; // 画像生成の応答待ちか（連打による重複リクエストを防ぐ）
 let isGenerated = false; // 今の単語で画像を作り終えたか（同じ単語での再生成を防ぐ）
-// メニューのスイッチの設定（効果音 #69、ナビゲートモード #86）。同じタブの中では、画面を移っても読み込み直しても覚えておき、
+// メニューのスイッチの設定（効果音 #69、ナビゲートモード #86、1 文字のことば #89）。同じタブの中では、画面を移っても読み込み直しても覚えておき、
 // タブを閉じると ON に戻る（sessionStorage はタブごとに分かれ、タブを閉じると消える）
 const SE_SETTING_KEY = "seEnabled";
 const NAVIGATE_SETTING_KEY = "navigateEnabled";
+const SINGLE_CHAR_SETTING_KEY = "singleCharBlocked";
 function loadToggleSetting(key) {
   try {
     return sessionStorage.getItem(key) !== "false";
@@ -36,6 +37,7 @@ function saveToggleSetting(key, value) {
 }
 let isSeEnabled = loadToggleSetting(SE_SETTING_KEY); // 効果音（タイピング音・NG の音）を鳴らすか
 let isNavigateEnabled = loadToggleSetting(NAVIGATE_SETTING_KEY); // 続けて打てるキーを色で案内するか
+let isSingleCharBlocked = loadToggleSetting(SINGLE_CHAR_SETTING_KEY); // 1 文字のことばを使えなくするか
 
 document.addEventListener("turbo:load", setupGameListeners);
 
@@ -49,6 +51,9 @@ document.addEventListener("change", (event) => {
     isNavigateEnabled = event.target.checked;
     saveToggleSetting(NAVIGATE_SETTING_KEY, isNavigateEnabled);
     if (!isNavigateEnabled) clearRomajiNavigation(); // 打ち途中でも、その場で色を消す
+  } else if (event.target.id === "single-char-toggle") {
+    isSingleCharBlocked = event.target.checked;
+    saveToggleSetting(SINGLE_CHAR_SETTING_KEY, isSingleCharBlocked);
   }
 });
 
@@ -58,6 +63,8 @@ document.addEventListener("turbo:load", () => {
   if (seToggle) seToggle.checked = isSeEnabled;
   const navigateToggle = document.getElementById("navigate-toggle");
   if (navigateToggle) navigateToggle.checked = isNavigateEnabled;
+  const singleCharToggle = document.getElementById("single-char-toggle");
+  if (singleCharToggle) singleCharToggle.checked = isSingleCharBlocked;
 });
 
 // #################################
@@ -475,6 +482,14 @@ function setupGameListeners() {
       showFeedback(
         isYoon ? `「${yoonEnd}」で始めてね！` : `「${lastChar}」から始めてね！`
       );
+      return false;
+    }
+
+    // 1 文字のことば（め、メ、ん、ー、っ など）は使えない（#89、メニューで付け外し）
+    // しりとりがつながるかを先に確かめ、「ん」1 文字もゲーム終了より先にここで弾く
+    if (isSingleCharBlocked && [...normalizedInput.trim()].length === 1) {
+      playNgSound();
+      showFeedback("1 文字のことばは つかえないよ！");
       return false;
     }
 

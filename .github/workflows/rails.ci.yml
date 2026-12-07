@@ -98,3 +98,4 @@ jobs:
         bundle exec rspec spec/system/ime_composition_spec.rb
         bundle exec rspec spec/system/romaji_table_spec.rb
         bundle exec rspec spec/system/feedback_message_spec.rb
+        bundle exec rspec spec/system/single_char_rule_spec.rb
