@@ -49,20 +49,12 @@
         <div id="romaji-map-content">
           <h2>ローマ字対応表</h2>
           <div class="table-responsive">
+            <%# 行は子音、列は母音（A・I・U・E・O）。中身は romaji_table.js が作る（#87） %>
             <table id="romaji-to-hiragana-table">
-              <colgroup>
-                <col style="width: 100px;">
-                <col style="width: 100px;">
-                <col style="width: 100px;">
-                <col style="width: 100px;">
-                <col style="width: 100px;">
-                <!-- 必要に応じて追加の<col>タグをここに挿入 -->
-              </colgroup>
-
-              <tbody>
-                <!-- JavaScriptで動的に行を追加 -->
-              </tbody>
+              <thead></thead>
+              <tbody></tbody>
             </table>
+            <p class="romaji-note">同じ子音を 2 回打つと「っ」になるよ（例: KKA → っか、TTE → って）。「っ」だけを打つときは XTU か LTU</p>
             <button id="close-romaji-map" class="close-button">閉じる</button>
           </div>
         </div>
