@@ -101,3 +101,4 @@ jobs:
         bundle exec rspec spec/system/single_char_rule_spec.rb
         bundle exec rspec spec/system/menu_scroll_spec.rb
         bundle exec rspec spec/system/word_chain_chips_spec.rb
+        bundle exec rspec spec/requests/pwa_spec.rb spec/system/pwa_spec.rb
