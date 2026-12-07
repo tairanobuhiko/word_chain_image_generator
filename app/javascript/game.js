@@ -1,6 +1,7 @@
 import { romajiToHiraganaMap } from "romajiToHiraganaMap";
 import { kanaMap } from "kana_conversion";
 import { showFingerGuide, findGuideKey } from "finger_guide";
+import { buildRomajiTable } from "romaji_table";
 // 【グローバル変数】
 let lastArrowElement = null; // 最後の矢印要素を管理するための変数
 let usedWords = []; // これまでに入力された単語を保持する配列
@@ -1106,39 +1107,8 @@ function setupGameListeners() {
     }
   }
 
+  // ローマ字表を作る（#87）。行は子音、列は母音でそろえる（romaji_table.js）
   function generateRomajiToHiraganaTable() {
-    const vowels = ["a", "i", "u", "e", "o"];
-    const tableBody = document
-      .getElementById("romaji-to-hiragana-table")
-      .querySelector("tbody");
-    tableBody.innerHTML = ""; // 既存のテーブル内容をクリア
-
-    // ローマ字の配列を母音でフィルタリングしてグルーピング
-    const groupedRomaji = vowels.map((vowel) =>
-      Object.entries(romajiToHiraganaMap).filter(([romaji]) =>
-        romaji.endsWith(vowel)
-      )
-    );
-
-    // 最大の行数を求める
-    const maxRows = Math.max(...groupedRomaji.map((group) => group.length));
-
-    for (let rowIndex = 0; rowIndex < maxRows; rowIndex++) {
-      const row = tableBody.insertRow();
-      for (let vowelIndex = 0; vowelIndex < vowels.length; vowelIndex++) {
-        const romajiPair = groupedRomaji[vowelIndex][rowIndex];
-        if (romajiPair) {
-          const [romaji, hiragana] = romajiPair;
-          const cell = row.insertCell();
-          cell.textContent = `${romaji}: ${hiragana}`;
-          cell.colSpan = 1; // 母音ごとに2列を使用
-        } else {
-          // 対応するローマ字がない場合は空のセルを追加
-          const cell = row.insertCell();
-          cell.textContent = "";
-          cell.colSpan = 1;
-        }
-      }
-    }
+    buildRomajiTable(document.getElementById("romaji-to-hiragana-table"));
   }
 }

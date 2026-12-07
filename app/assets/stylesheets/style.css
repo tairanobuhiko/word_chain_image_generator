@@ -975,6 +975,36 @@ button {
   background-color: #f2f2f2;
 }
 
+/* ローマ字表（#87）。マスはひらがなを大きく、ローマ字（大文字）を下に小さく出す */
+#romaji-to-hiragana-table td {
+  padding: 4px;
+  min-width: 44px;
+}
+
+#romaji-to-hiragana-table .romaji-kana {
+  display: block;
+  font-size: 18px;
+}
+
+#romaji-to-hiragana-table .romaji-keys {
+  display: block;
+  color: #666;
+  font-size: 11px;
+}
+
+#romaji-to-hiragana-table .romaji-section {
+  background-color: #fce4ec;
+  color: #be185d;
+  text-align: left;
+  padding: 4px 8px;
+}
+
+#romaji-map-content .romaji-note {
+  margin: 8px 0 12px;
+  color: #444;
+  font-size: 13px;
+}
+
 .bottom-button-container {
   display: flex;
   justify-content: space-around;
@@ -1120,6 +1150,26 @@ button {
 
 @media (max-width: 480px) {
   /* スマートフォン画面のスタイリング */
+  /* ローマ字表（#87）。幅 390px でも 5 つの列が枠に収まるよう、余白を詰め、「SI / SHI」は折り返す */
+  #romaji-map-content {
+    padding: 16px 10px;
+  }
+
+  #romaji-to-hiragana-table th,
+  #romaji-to-hiragana-table td {
+    padding: 3px 2px;
+    min-width: 0;
+  }
+
+  #romaji-to-hiragana-table .romaji-kana {
+    font-size: 16px;
+  }
+
+  #romaji-to-hiragana-table .romaji-keys {
+    font-size: 10px;
+    white-space: normal;
+  }
+
   .header h1 {
     font-size: 1.5em;
     text-shadow:
