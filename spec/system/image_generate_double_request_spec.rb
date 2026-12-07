@@ -20,7 +20,7 @@ RSpec.describe '画像生成の重複リクエスト防止', type: :system do
     visit root_path
     find('#close-how-to-play-icon').click
     %w[りす スイカ カエル ルビー ビール].each do |word|
-      fill_in 'typing-input', with: word
+      put_word(word)
       click_on('return')
     end
   end
@@ -51,7 +51,7 @@ RSpec.describe '画像生成の重複リクエスト防止', type: :system do
     expect(page).to have_content('画像をダウンロード', wait: 180)
     expect(page).to have_css('#generate-image-button:disabled')
     click_on('とじる')
-    fill_in 'typing-input', with: 'ルール'
+    put_word('ルール')
     click_on('return')
     expect(page).to have_css('#generate-image-button:enabled')
   end
@@ -72,7 +72,7 @@ RSpec.describe '画像生成の重複リクエスト防止', type: :system do
     click_on('とじる')
     click_on('もういちど')
     %w[りす スイカ カエル ルビー ビール].each do |word|
-      fill_in 'typing-input', with: word
+      put_word(word)
       click_on('return')
     end
     expect(page).to have_css('#generate-image-button:enabled')

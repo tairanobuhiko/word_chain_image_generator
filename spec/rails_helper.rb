@@ -11,6 +11,7 @@ WebMock.disable_net_connect!(allow_localhost: true)
 require_relative 'support/external_services'
 require_relative 'support/menu_helpers'
 require_relative 'support/game_over_helpers'
+require_relative 'support/word_input_helpers'
 # Add additional requires below this line. Rails is not loaded until this point!
 
 # Requires supporting ruby files with custom matchers and macros, etc, in

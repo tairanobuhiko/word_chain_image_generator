@@ -22,6 +22,13 @@ class GamesController < ApplicationController
     @remaining = GenerationLimit.remaining(user:, ip_hash: GenerationLimit.hash_ip(client_ip)) if user
   end
 
+  # 隠しモード /kana（#95）。ゲーム画面と同じで、入力欄だけを書き込める欄にして、かな入力（IME）で打てるようにする
+  def kana
+    index
+    @kana_mode = true
+    render :index
+  end
+
   def create
     words = params[:words]
     translated_words = TranslationService.translate(@filtered_words.join(','))

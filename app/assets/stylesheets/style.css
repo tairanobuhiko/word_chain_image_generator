@@ -1592,3 +1592,11 @@ button {
     flex: 1;
   }
 }
+
+/* 隠しモード /kana（#95）。入力欄の上に、かな入力モードであることを 1 行で知らせる */
+.kana-mode-note {
+  margin: 0 0 4px;
+  color: #6b7280;
+  font-size: 13px;
+  text-align: center;
+}

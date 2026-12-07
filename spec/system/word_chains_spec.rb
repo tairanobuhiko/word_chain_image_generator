@@ -9,13 +9,13 @@ RSpec.describe 'しりとりルール', type: :system do
     it '単語が拗音で終わる場合は次の単語の頭文字も拗音で開始する' do
       visit root_path
       find('#close-how-to-play-icon').click
-      fill_in 'typing-input', with: 'かいしゃ'
+      put_word('かいしゃ')
       click_on('return')
-      fill_in 'typing-input', with: 'あ'
+      put_word('あ')
       click_on('return')
       expect(page).to have_content('「しゃ」')
       sleep 2
-      fill_in 'typing-input', with: 'しゃかい'
+      put_word('しゃかい')
       click_on('return')
       expect(page).to have_no_content('「しゃ」')
     end
@@ -23,13 +23,13 @@ RSpec.describe 'しりとりルール', type: :system do
     it '単語が長音記号で終わる場合は次の単語の頭文字は長音記号の前の文字列で開始する' do
       visit root_path
       find('#close-how-to-play-icon').click
-      fill_in 'typing-input', with: 'ヒーロー'
+      put_word('ヒーロー')
       click_on('return')
-      fill_in 'typing-input', with: 'あ'
+      put_word('あ')
       click_on('return')
       expect(page).to have_content('「ろ」')
       sleep 2
-      fill_in 'typing-input', with: 'ろうそく'
+      put_word('ろうそく')
       click_on('return')
       expect(page).to have_no_content('「ろ」')
     end
@@ -37,13 +37,13 @@ RSpec.describe 'しりとりルール', type: :system do
     it '単語が拗音＋長音で終わる場合は次の単語の頭文字は拗音で開始する' do
       visit root_path
       find('#close-how-to-play-icon').click
-      fill_in 'typing-input', with: 'イルカショー'
+      put_word('イルカショー')
       click_on('return')
-      fill_in 'typing-input', with: 'あ'
+      put_word('あ')
       click_on('return')
       expect(page).to have_content('「しょ」')
       sleep 2
-      fill_in 'typing-input', with: 'ショータイム'
+      put_word('ショータイム')
       click_on('return')
       expect(page).to have_no_content('「しょ」')
     end
@@ -53,7 +53,7 @@ RSpec.describe 'しりとりルール', type: :system do
     it '単語が「ん」で終わるとゲームオーバーになる' do
       visit root_path
       find('#close-how-to-play-icon').click
-      fill_in 'typing-input', with: 'あかちゃん'
+      put_word('あかちゃん')
       click_on('return')
       expect(page).to have_content('ゲーム終了')
     end

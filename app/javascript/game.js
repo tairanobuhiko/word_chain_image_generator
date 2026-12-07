@@ -428,6 +428,14 @@ function setupGameListeners() {
   }
 
   function isValidShiritoriWord(word) {
+    // 足せるのは、ひらがな・カタカナ・「ー」だけ（#95）。スマホの OS のキーボードや貼り付けで、漢字や英字が入ったときに弾く
+    // 画像生成の前に、サーバーも同じ決まりで確かめている（games_controller.rb の KANA_WORD）
+    if (!/^[ぁ-ゖァ-ヺー]+$/.test(word.trim())) {
+      playNgSound();
+      showFeedback("ひらがなか カタカナで うってね");
+      return false;
+    }
+
     // 入力された単語を平仮名に正規化
     let normalizedInput = normalizeKana(word);
     // 既に使われた単語リストを平仮名に正規化

@@ -31,7 +31,7 @@ RSpec.describe '今日あと何回画像を作れるか', type: :system do
 
   def enter_five_words
     %w[りす スイカ カエル ルビー ビール].each do |word|
-      fill_in 'typing-input', with: word
+      put_word(word)
       click_on('return')
     end
   end
@@ -73,7 +73,7 @@ RSpec.describe '今日あと何回画像を作れるか', type: :system do
     click_on('画像生成')
     expect(page).to have_css('#image-modal img', wait: 60)
     click_on('とじる')
-    fill_in 'typing-input', with: 'ルール'
+    put_word('ルール')
     click_on('return')
     expect(page).to have_css('#remaining-count', text: '今日はもうつくれないよ')
     expect(page).to have_css('#generate-image-button:disabled')
@@ -96,7 +96,7 @@ RSpec.describe '今日あと何回画像を作れるか', type: :system do
   it '上限に達しているときは、「ん」で終わったときのポップアップの「画像生成」も押せない' do
     create_records(10, user:)
     open_game
-    fill_in 'typing-input', with: 'みかん'
+    put_word('みかん')
     click_on('return')
     expect(page).to have_css('#generate-image-after-game:disabled')
   end

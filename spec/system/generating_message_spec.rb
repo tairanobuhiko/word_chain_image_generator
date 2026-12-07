@@ -25,7 +25,7 @@ RSpec.describe '画像の生成中に出す言葉', type: :system do
     visit root_path
     find('#close-how-to-play-icon', wait: 10).click
     %w[りす スイカ カエル ルビー ビール].each do |word|
-      fill_in 'typing-input', with: word
+      put_word(word)
       click_on('return')
     end
     click_on('画像生成')

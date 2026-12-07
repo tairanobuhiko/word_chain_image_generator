@@ -30,10 +30,9 @@
           </ul>
           <h4>注意書き</h4>
           <ul style="text-align: left;">
-            <li>物理キーボードは英字モードのみ入力をサポートしています。
+            <li>物理キーボードは、ローマ字で打ってください。
               <ul>
-                <li>英字モードでプレイしてください。</li>
-                <li>かな入力モードはサポート外です。</li>
+                <li>かな入力モードのままでも、ローマ字で打てます。</li>
                 <li>仮想キーボードはスマートフォン用です。<br>数字や記号など一部入力できません。</li>
               </ul>
             <li>画像生成は一定時間経過するとタイムアウトします。</li>
@@ -67,7 +66,14 @@
 
           </div>
         </div>
-        <input type="text" id="typing-input" placeholder="英字モードであそんでね" autofocus>
+        <%# ふつうの画面では書き込めない欄にして、かな入力モード（IME）やスマホの OS のキーボードを働かせない（#95）
+            キーはアプリが受け取ってひらがなにする。隠しモード /kana だけは書き込める欄のままにし、IME で打てるようにする %>
+        <% if @kana_mode %>
+          <p class="kana-mode-note">かな入力モード（タイム・ナビは動きません）</p>
+          <input type="text" id="typing-input" placeholder="かなでうってね" autofocus>
+        <% else %>
+          <input type="text" id="typing-input" placeholder="ローマ字でうってね" autofocus readonly inputmode="none">
+        <% end %>
         <div id="keyboard-container">
           <%= render 'keyboard_layouts' %>
           <%# NG や「〇から始めてね！」の知らせ。キーボードの上の方に重ねて出す。押す操作は下のキーに通す（#88） %>

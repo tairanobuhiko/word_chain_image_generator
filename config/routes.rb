@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   post 'games/create', to: 'games#create'
   get 'images/gallery', to: 'images#gallery'
   root to: 'games#index'
+  get 'kana', to: 'games#kana' # 隠しモード。かな入力（IME）で単語を打てる。リンクはどこにも置かない（#95）
   resources :images, only: [:index, :destroy, :show]
   resources :users, only: :show
   resources :scores, only: :create
