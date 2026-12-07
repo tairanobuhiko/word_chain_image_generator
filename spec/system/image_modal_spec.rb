@@ -23,7 +23,7 @@ RSpec.describe 'できた画像を見せるモーダル画面', type: :system do
     visit root_path
     find('#close-how-to-play-icon').click
     %w[りす スイカ カエル ルビー ビール].each do |word|
-      fill_in 'typing-input', with: word
+      put_word(word)
       click_on('return')
     end
   end
@@ -126,7 +126,7 @@ RSpec.describe 'できた画像を見せるモーダル画面', type: :system do
   it 'ゲーム終了のポップアップから「画像生成」を押しても、同じモーダル画面で見られる' do
     visit root_path
     find('#close-how-to-play-icon').click
-    fill_in 'typing-input', with: 'みかん'
+    put_word('みかん')
     click_on('return')
     within_game_over_popup { click_on('画像生成') }
     expect(page).to have_css('#image-modal[open] img', wait: 180)
@@ -135,7 +135,7 @@ RSpec.describe 'できた画像を見せるモーダル画面', type: :system do
   it 'ゲーム終了のポップアップから開いたモーダル画面で Enter を押しても、ゲームがやり直しにならない' do
     visit root_path
     find('#close-how-to-play-icon').click
-    fill_in 'typing-input', with: 'みかん'
+    put_word('みかん')
     click_on('return')
     within_game_over_popup { click_on('画像生成') }
     expect(page).to have_css('#image-modal[open] img', wait: 180)

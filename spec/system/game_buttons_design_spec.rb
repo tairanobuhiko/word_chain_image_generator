@@ -22,7 +22,7 @@ RSpec.describe 'ゲーム画面のボタンのデザイン', type: :system do
 
   def enter_five_words
     %w[りす スイカ カエル ルビー ビール].each do |word|
-      fill_in 'typing-input', with: word
+      put_word(word)
       click_on('return')
     end
   end

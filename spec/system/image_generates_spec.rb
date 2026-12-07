@@ -28,7 +28,7 @@ RSpec.describe '画像生成の開始', type: :system do
       visit root_path
       find('#close-how-to-play-icon').click
       %w[りす スイカ カエル ルビー ビール].each do |word|
-        fill_in 'typing-input', with: word
+        put_word(word)
         click_on('return')
       end
       click_on('画像生成')
@@ -45,7 +45,7 @@ RSpec.describe '画像生成の開始', type: :system do
       visit root_path
       find('#close-how-to-play-icon').click
       %w[りす スイカ カエル ルビー ビール].each do |word|
-        fill_in 'typing-input', with: word
+        put_word(word)
         click_on('return')
       end
       click_on('画像生成')
@@ -59,15 +59,15 @@ RSpec.describe '画像生成の開始', type: :system do
     it '単語が5つ以上登録されていれば画像生成リクエストができる' do
       visit root_path
       find('#close-how-to-play-icon').click
-      fill_in 'typing-input', with: 'りす'
+      put_word('りす')
       click_on('return')
-      fill_in 'typing-input', with: 'スイカ'
+      put_word('スイカ')
       click_on('return')
-      fill_in 'typing-input', with: 'カエル'
+      put_word('カエル')
       click_on('return')
-      fill_in 'typing-input', with: 'ルビー'
+      put_word('ルビー')
       click_on('return')
-      fill_in 'typing-input', with: 'ビール'
+      put_word('ビール')
       click_on('return')
       expect(page).to have_button('画像生成', disabled: false)
       click_on('画像生成')
@@ -118,13 +118,13 @@ RSpec.describe '画像生成の開始', type: :system do
     it '単語が5つ未満の場合はゲームオーバーでない限り画像生成できない' do
       visit root_path
       find('#close-how-to-play-icon').click
-      fill_in 'typing-input', with: 'りす'
+      put_word('りす')
       click_on('return')
-      fill_in 'typing-input', with: 'スイカ'
+      put_word('スイカ')
       click_on('return')
-      fill_in 'typing-input', with: 'カエル'
+      put_word('カエル')
       click_on('return')
-      fill_in 'typing-input', with: 'ルビー'
+      put_word('ルビー')
       click_on('return')
       expect(page).to have_button('画像生成', disabled: true)
     end
