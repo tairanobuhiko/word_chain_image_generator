@@ -79,7 +79,14 @@ a {
   top: 0;
   left: -100%;
   z-index: 9;
+  /* 項目が画面より長いときは、メニューの中だけをスクロールする（#103）
+     高さは見えている画面に合わせる（iPhone の Safari の 100vh は、下のアドレスバーの裏まで含む）。dvh を使えないブラウザは 100vh のまま
+     上の余白を高さに含め、枠が画面より長くならないようにする */
+  box-sizing: border-box;
   height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   width: 300px;
   visibility: hidden;
   padding-top: 60px;
