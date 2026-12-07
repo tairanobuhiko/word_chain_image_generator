@@ -132,10 +132,6 @@ a {
   margin-left: 8px;
   text-align: left; /* 2 行に折り返したスイッチも、チェックボックスの位置をほかとそろえる */
 }
-/* 言葉の途中で折り返さず、空白と <wbr> の所でだけ折り返す（「使えなくす／る」のように 1 文字だけ落ちるのを防ぐ） */
-.keep-words {
-  word-break: keep-all;
-}
 h5 {
   margin-bottom: 4px;
 }

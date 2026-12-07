@@ -20,13 +20,13 @@ RSpec.describe '1 文字のことばを使えなくする決まり', type: :syst
 
   def turn_off_rule
     open_menu
-    uncheck '1 文字のことばを使えなくする'
+    uncheck '1文字禁止'
     close_menu
   end
 
   it 'メニューにスイッチがあり、はじめは ON になっている' do
     open_menu
-    expect(page).to have_checked_field('1 文字のことばを使えなくする')
+    expect(page).to have_checked_field('1文字禁止')
   end
 
   it 'ON のとき、1 文字のことばは足さずに知らせる' do
@@ -85,7 +85,7 @@ RSpec.describe '1 文字のことばを使えなくする決まり', type: :syst
     turn_off_rule
     visit root_path
     open_menu
-    expect(page).to have_unchecked_field('1 文字のことばを使えなくする')
+    expect(page).to have_unchecked_field('1文字禁止')
     close_menu
     type_word('me')
     expect(page).to have_content('現在の単語数: 1')
@@ -93,11 +93,11 @@ RSpec.describe '1 文字のことばを使えなくする決まり', type: :syst
 
   it 'キーボードだけで切り替えられる（スペースキーで ON / OFF）' do
     open_menu
-    field = find_field('1 文字のことばを使えなくする')
+    field = find_field('1文字禁止')
     field.send_keys(:space)
-    expect(page).to have_unchecked_field('1 文字のことばを使えなくする')
+    expect(page).to have_unchecked_field('1文字禁止')
     field.send_keys(:space)
-    expect(page).to have_checked_field('1 文字のことばを使えなくする')
+    expect(page).to have_checked_field('1文字禁止')
   end
 
   it '「あそびかた」に、この決まりの説明がある' do
