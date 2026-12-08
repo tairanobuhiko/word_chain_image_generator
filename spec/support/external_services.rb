@@ -6,6 +6,9 @@ module ExternalServiceStubs
     allow(WordFilterService).to receive(:filter_words) { |words| words }
     allow(TranslationService).to receive(:translate).and_return('squirrel')
     allow(TinyUrlService).to receive(:shorten) { |url| url }
+    # 辞書にないことばを弾く決まり（#113）も、ふだんは「いつもある」にする。辞書にない単語を使う今のテストを落とさないため
+    # 辞書そのものを確かめるテストでは、and_call_original で本物に戻す
+    allow(WordDictionary).to receive(:include?).and_return(true)
   end
 end
 

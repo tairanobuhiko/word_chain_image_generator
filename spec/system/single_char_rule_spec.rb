@@ -14,10 +14,6 @@ RSpec.describe '1 文字のことばを使えなくする決まり', type: :syst
     find('#typing-input').send_keys(romaji, :enter)
   end
 
-  def chain_words
-    all('#word-chain-status-container .word-item', minimum: 0).map { |node| node.text.lines.first.strip }
-  end
-
   def turn_off_rule
     open_menu
     uncheck '1文字禁止'
@@ -78,7 +74,7 @@ RSpec.describe '1 文字のことばを使えなくする決まり', type: :syst
     turn_off_rule
     type_word('me')
     expect(page).to have_content('現在の単語数: 1')
-    expect(chain_words).to eq ['め']
+    expect_chain_words(['め'])
   end
 
   it 'OFF にしたことは、同じタブの中では読み込み直しても覚えている' do

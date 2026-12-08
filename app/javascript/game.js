@@ -16,11 +16,12 @@ waitingSound.volume = 0.1;
 let keyListenerAdded = false;
 let isGenerating = false; // 画像生成の応答待ちか（連打による重複リクエストを防ぐ）
 let isGenerated = false; // 今の単語で画像を作り終えたか（同じ単語での再生成を防ぐ）
-// メニューのスイッチの設定（効果音 #69、ナビゲートモード #86、1 文字のことば #89）。同じタブの中では、画面を移っても読み込み直しても覚えておき、
+// メニューのスイッチの設定（効果音 #69、ナビゲートモード #86、1 文字のことば #89、辞書にないことば #113）。同じタブの中では、画面を移っても読み込み直しても覚えておき、
 // タブを閉じると ON に戻る（sessionStorage はタブごとに分かれ、タブを閉じると消える）
 const SE_SETTING_KEY = "seEnabled";
 const NAVIGATE_SETTING_KEY = "navigateEnabled";
 const SINGLE_CHAR_SETTING_KEY = "singleCharBlocked";
+const UNKNOWN_WORD_SETTING_KEY = "unknownWordBlocked";
 function loadToggleSetting(key) {
   try {
     return sessionStorage.getItem(key) !== "false";
@@ -38,6 +39,7 @@ function saveToggleSetting(key, value) {
 let isSeEnabled = loadToggleSetting(SE_SETTING_KEY); // 効果音（タイピング音・NG の音）を鳴らすか
 let isNavigateEnabled = loadToggleSetting(NAVIGATE_SETTING_KEY); // 続けて打てるキーを色で案内するか
 let isSingleCharBlocked = loadToggleSetting(SINGLE_CHAR_SETTING_KEY); // 1 文字のことばを使えなくするか
+let isUnknownWordBlocked = loadToggleSetting(UNKNOWN_WORD_SETTING_KEY); // 辞書にないことばを使えなくするか
 
 document.addEventListener("turbo:load", setupGameListeners);
 
@@ -54,6 +56,9 @@ document.addEventListener("change", (event) => {
   } else if (event.target.id === "single-char-toggle") {
     isSingleCharBlocked = event.target.checked;
     saveToggleSetting(SINGLE_CHAR_SETTING_KEY, isSingleCharBlocked);
+  } else if (event.target.id === "unknown-word-toggle") {
+    isUnknownWordBlocked = event.target.checked;
+    saveToggleSetting(UNKNOWN_WORD_SETTING_KEY, isUnknownWordBlocked);
   }
 });
 
@@ -65,6 +70,8 @@ document.addEventListener("turbo:load", () => {
   if (navigateToggle) navigateToggle.checked = isNavigateEnabled;
   const singleCharToggle = document.getElementById("single-char-toggle");
   if (singleCharToggle) singleCharToggle.checked = isSingleCharBlocked;
+  const unknownWordToggle = document.getElementById("unknown-word-toggle");
+  if (unknownWordToggle) unknownWordToggle.checked = isUnknownWordBlocked;
 });
 
 // #################################
@@ -143,9 +150,9 @@ function resetTypingTime() {
 }
 
 // 前に単語が足されてから（1 つめはスタートから）何秒たったかを返し、区切りを今に動かす。まだスタートしていなければ null
-function takeWordSeconds() {
+// now: 単語の区切りの時刻。辞書を確かめてから足すとき（#113）は、確かめる待ち時間を入れないよう、Enter を押した時刻を渡す
+function takeWordSeconds(now = Date.now()) {
   if (lastWordAt === null) return null;
-  const now = Date.now();
   const seconds = elapsedSeconds(lastWordAt, now);
   lastWordAt = now;
   return seconds;
@@ -224,6 +231,17 @@ function renderScore() {
 // Chrome では、変換が始まる最初のキーが keyCode 229 のまま「a」などの文字として伝わることがある
 function isImeComposing(event) {
   return event.isComposing || event.keyCode === 229 || event.key === "Process";
+}
+
+// 辞書にあることばかを、サーバーに聞く（#113）。確かめられないとき（通信の失敗など）は、遊べなくならないよう通す
+async function wordExists(word) {
+  try {
+    const response = await fetch(`/words/check?word=${encodeURIComponent(word)}`);
+    if (!response.ok) return true;
+    return (await response.json()).exists;
+  } catch {
+    return true;
+  }
 }
 
 // できた画像のモーダル画面（#68）が開いているか
@@ -501,19 +519,37 @@ function setupGameListeners() {
       return false;
     }
 
-    if (normalizedInput.endsWith("ん")) {
-      playNgSound();
-      gameOver();
-      return true;
-    }
-
     return true;
   }
 
   // 「return」キーがクリックされた場合の処理
+  // 辞書を確かめる（#113）のはサーバーの返事を待つので、Enter で来た単語は順番待ちの列に入れ、前の単語が終わってから同じ順に確かめて足す
+  // 待っている間に次の単語の Enter を押しても、その単語を捨てず、前の単語を足したあとのしりとりで確かめる
+  let wordQueue = Promise.resolve();
   function addPhraseAndArrow(phrase) {
+    const enteredAt = Date.now(); // 単語ごとのタイムは、Enter を押した時刻で区切る
+    wordQueue = wordQueue.then(() => submitWord(phrase, enteredAt));
+    return wordQueue;
+  }
+
+  async function submitWord(phrase, enteredAt) {
     // 入力された単語がしりとりのルールに適合しているかチェック
     if (!isValidShiritoriWord(phrase)) return;
+
+    // 辞書にないことばは使えない（#113、メニューで付け外し）。しりとりの決まりのあと、「ん」で終わる確かめより先に確かめる
+    if (isUnknownWordBlocked) {
+      const exists = await wordExists(phrase);
+      if (!exists) {
+        playNgSound();
+        showFeedback("じしょに ない ことばかも？");
+        return;
+      }
+    }
+
+    if (normalizeKana(phrase).endsWith("ん")) {
+      playNgSound();
+      gameOver();
+    }
 
     // 単語を使用済み配列に追加（正規化してから追加）
     usedWords.push(normalizeKana(phrase));
@@ -534,7 +570,7 @@ function setupGameListeners() {
     phraseElement.textContent = phrase;
     phraseElement.className = "word-item";
     // その単語を何秒で打てたかを、単語の下に小さく出す（#73）
-    const wordSeconds = takeWordSeconds();
+    const wordSeconds = takeWordSeconds(enteredAt);
     if (wordSeconds !== null) {
       typedWordSeconds.push(wordSeconds); // スコアの「はやうち」に使う（#5）
       const wordTime = document.createElement("span");
