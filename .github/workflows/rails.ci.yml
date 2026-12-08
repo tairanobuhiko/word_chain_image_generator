@@ -108,3 +108,4 @@ jobs:
         bundle exec rspec spec/models/word_dictionary_spec.rb spec/requests/words_spec.rb spec/system/unknown_word_rule_spec.rb
         bundle exec rspec spec/system/time_limit_spec.rb
         bundle exec rspec spec/system/generate_min_words_spec.rb
+        bundle exec rspec spec/requests/dictionary_credit_spec.rb

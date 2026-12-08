@@ -1,0 +1,14 @@
+JMdict（vendor/dictionary/jmdict_readings.txt の出どころ）
+
+This package uses the JMdict/EDICT dictionary files.
+These files are the property of the Electronic Dictionary Research and Development Group,
+and are used in conformance with the Group's licence.
+
+- JMdict/EDICT Dictionary Project: https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project
+- Electronic Dictionary Research and Development Group: https://www.edrdg.org/
+- Licence: https://www.edrdg.org/edrdg/licence.html
+- The dictionary files are made available under a Creative Commons Attribution-ShareAlike Licence (V4.0):
+  https://creativecommons.org/licenses/by-sa/4.0/
+
+jmdict_readings.txt は、JMdict の名詞の見出しの読み（かな）を取り出したもので、
+JMdict と同じく CC BY-SA 4.0 で配る。この一覧の著作権を主張しない。

@@ -1,9 +1,15 @@
 require 'rails_helper'
 
-# 存在しないことばを弾くための辞書（#113）。IPAdic の名詞と、地名・組織などの固有名詞の読み（人名は入れない）
+# 存在しないことばを弾くための辞書（#113、#124）。IPAdic・JMdict・SudachiDict small の名詞の読み（人名は入れない）
 RSpec.describe WordDictionary do
   it '辞書にあることばは、ひらがなでもカタカナでも見つかる' do
     %w[りんご ゴリラ らっぱ きゃべつ メダカ とうきょう].each do |word|
+      expect(described_class.include?(word)).to be(true), word
+    end
+  end
+
+  it '新しめのカタカナのことばや略語も、JMdict と SudachiDict から見つかる（#124）' do
+    %w[すらいむ すまほ るっこら らっぱー じるこにあ キメラ].each do |word|
       expect(described_class.include?(word)).to be(true), word
     end
   end
@@ -33,9 +39,9 @@ RSpec.describe WordDictionary do
     before do
       extra_file.write(<<~TEXT)
         # 辞書にないけれど使いたいことば
-        らっぱー
+        ぴよぴよまる
 
-        ドウブツエン
+        ポポペペプ
         abc
       TEXT
       extra_file.flush
@@ -49,7 +55,7 @@ RSpec.describe WordDictionary do
     end
 
     it 'ひらがなでもカタカナでも書け、辞書の単語と同じように通る' do
-      %w[らっぱー ラッパー どうぶつえん].each do |word|
+      %w[ぴよぴよまる ピヨピヨマル ぽぽぺぺぷ].each do |word|
         expect(described_class.include?(word)).to be(true), word
       end
     end
@@ -67,7 +73,7 @@ RSpec.describe WordDictionary do
       stub_const('WordDictionary::EXTRA_PATH', Pathname('/no/such/extra_words.txt'))
       described_class.instance_variable_set(:@readings, nil)
       expect(described_class.include?('りんご')).to be true
-      expect(described_class.include?('らっぱー')).to be false
+      expect(described_class.include?('ぴよぴよまる')).to be false
     end
   end
 
