@@ -19,13 +19,13 @@ RSpec.describe '画像生成の画風', type: :request do
   end
 
   it '選んだ画風の文を、訳した単語の後ろに足して Azure に送る' do
-    post games_create_path, params: { words: %w[りす すいか], style: 'manga' }
+    post games_create_path, params: { words: %w[りす すいか かえる るびー びーる], style: 'manga' }
     expect(response).to have_http_status(:ok)
     expect(sent_prompt).to eq "squirrel. #{ImageStyle.find('manga').prompt}"
   end
 
   it '選んだ画風を記録に残し、子どもに見せる名前を返す（記録の prompt は今までどおり訳した単語）' do
-    post games_create_path, params: { words: %w[りす すいか], style: 'nendo' }
+    post games_create_path, params: { words: %w[りす すいか かえる るびー びーる], style: 'nendo' }
     record = ImageGenerate.last
     expect(record.image_style).to eq 'nendo'
     expect(record.prompt).to eq 'squirrel'
@@ -34,13 +34,13 @@ RSpec.describe '画像生成の画風', type: :request do
 
   it '「おまかせ」のときは一覧からランダムに選び、選ばれた画風を記録に残す' do
     allow(ImageStyle).to receive(:random).and_return(ImageStyle.find('pastel'))
-    post games_create_path, params: { words: %w[りす すいか], style: 'random' }
+    post games_create_path, params: { words: %w[りす すいか かえる るびー びーる], style: 'random' }
     expect(ImageGenerate.last.image_style).to eq 'pastel'
     expect(sent_prompt).to end_with ImageStyle.find('pastel').prompt
   end
 
   it '画風を送らないときも、ランダムに選ぶ' do
-    post games_create_path, params: { words: %w[りす すいか] }
+    post games_create_path, params: { words: %w[りす すいか かえる るびー びーる] }
     expect(ImageStyle::ALL.map(&:key)).to include(ImageGenerate.last.image_style)
   end
 end

@@ -35,6 +35,13 @@ RSpec.describe 'ゲームの終わりのスコア', type: :system do
     type_word('kabann', 6) # ローマ字入力では「ん」は nn
   end
 
+  # りす(2) → すいか(3) → かえる(3) → るびー(3) → びん(2)。全部 1 秒、打ちまちがいなし。「ん」で終わる
+  # → ことば 5 × 100 + 文字 13 × 10 + はやうち 5 × 50 + まちがいなし 200 = 1080 点
+  # ゲーム終了の画面から画像を作るには、ことばが 5 つ要る（#123）
+  def play_five_words_until_nn
+    %w[risu suika kaeru rubi- binn].each { |word| type_word(word, 1) }
+  end
+
   # りす(2) → すいか(3) → かえる(3) → るびー(3) → びーる(3)。全部 1 秒、打ちまちがいなし
   # → ことば 5 × 100 + 文字 14 × 10 + はやうち 5 × 50 + まちがいなし 200 = 1090 点、星 2 つ
   def play_five_words
@@ -82,10 +89,10 @@ RSpec.describe 'ゲームの終わりのスコア', type: :system do
 
     it '「ん」で終わってからポップアップで「画像生成」を押しても、スコアの保存は 1 回だけで、同じ点数が出る' do
       open_game
-      play_until_nn
-      expect(page).to have_css('#game-over-content .game-score', text: '680点')
+      play_five_words_until_nn
+      expect(page).to have_css('#game-over-content .game-score', text: '1080点')
       within_game_over_popup { click_on('画像生成') }
-      expect(page).to have_css('#image-modal .game-score', text: '680点')
+      expect(page).to have_css('#image-modal .game-score', text: '1080点')
       expect(user.scores.count).to eq 1
     end
 

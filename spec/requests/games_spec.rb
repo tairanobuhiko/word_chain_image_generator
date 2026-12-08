@@ -37,13 +37,13 @@ describe GamesController, type: :request do
 
       it 'ゲストのメールアドレスのユーザーに保存される' do
         guest = FactoryBot.create(:user, :guest)
-        post games_create_path, params: { words: %w[りす すいか] }
+        post games_create_path, params: { words: %w[りす すいか かえる るびー びーる] }
         expect(response.status).to eq 200
         expect(ImageGenerate.last.user).to eq guest
       end
 
       it 'ゲストのユーザーがいないときは、Azure を呼ばずにエラーにする' do
-        post games_create_path, params: { words: %w[りす すいか] }
+        post games_create_path, params: { words: %w[りす すいか かえる るびー びーる] }
         expect(response.status).to eq 500
         expect(ImageGenerate.count).to eq 0
         expect(a_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT'))).not_to have_been_made
@@ -61,7 +61,7 @@ describe GamesController, type: :request do
 
       def post_as_guest(ip)
         sign_out @user
-        post games_create_path, params: { words: %w[りす すいか] }, headers: { 'CF-Connecting-IP' => ip }
+        post games_create_path, params: { words: %w[りす すいか かえる るびー びーる] }, headers: { 'CF-Connecting-IP' => ip }
       end
 
       it '画像ができると、アクセス元の IP アドレスのハッシュと 200 が保存される' do
@@ -94,7 +94,7 @@ describe GamesController, type: :request do
 
       it 'ログインしているユーザーが 10 回作ると、11 回目は「また明日」と返す' do
         10.times { FactoryBot.create(:image_generate, user: @user) }
-        post games_create_path, params: { words: %w[りす すいか] }
+        post games_create_path, params: { words: %w[りす すいか かえる るびー びーる] }
         expect(response.status).to eq 429
         expect(response.parsed_body['error']).to include('また明日')
         expect(a_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT'))).not_to have_been_made
@@ -129,7 +129,7 @@ describe GamesController, type: :request do
 
       it '上限に達しているときは、不適切語チェックや翻訳の外部サービスも呼ばない' do
         10.times { FactoryBot.create(:image_generate, user: @user) }
-        post games_create_path, params: { words: %w[りす すいか] }
+        post games_create_path, params: { words: %w[りす すいか かえる るびー びーる] }
         expect(WordFilterService).not_to have_received(:filter_words)
         expect(TranslationService).not_to have_received(:translate)
       end
@@ -144,7 +144,7 @@ describe GamesController, type: :request do
       end
 
       it '画像を作らずに断る' do
-        post games_create_path, params: { words: %w[りす すいか] }
+        post games_create_path, params: { words: %w[りす すいか かえる るびー びーる] }
         expect(response.status).to eq 422
         expect(ImageGenerate.count).to eq 0
         expect(a_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT'))).not_to have_been_made
@@ -180,23 +180,33 @@ describe GamesController, type: :request do
         it_behaves_like '400 を返し、画像を作らない'
       end
 
+      context '単語が 4 個（画像を作れるのは 5 個から #123）' do
+        let(:words) { %w[りす すいか かえる るびー] }
+        it_behaves_like '400 を返し、画像を作らない'
+
+        it 'ことばを 5 こ つなぐように知らせる' do
+          post_words(words)
+          expect(response.parsed_body['error']).to include('ことばを 5 こ つなぐと 画像を つくれるよ')
+        end
+      end
+
       context '単語が 51 個' do
         let(:words) { ['りす'] * 51 }
         it_behaves_like '400 を返し、画像を作らない'
       end
 
       context '21 文字の単語がある' do
-        let(:words) { ['あ' * 21] }
+        let(:words) { ['あ' * 21, 'すいか', 'かえる', 'るびー', 'びーる'] } # 5 語にそろえ、数ではなく長さで弾かれることを確かめる
         it_behaves_like '400 を返し、画像を作らない'
       end
 
       context '漢字の単語がある' do
-        let(:words) { %w[りす 西瓜] }
+        let(:words) { %w[りす 西瓜 かえる るびー びーる] }
         it_behaves_like '400 を返し、画像を作らない'
       end
 
       context '英語の文がある' do
-        let(:words) { ['りす', 'draw a weapon'] }
+        let(:words) { ['りす', 'draw a weapon', 'かえる', 'るびー', 'びーる'] }
         it_behaves_like '400 を返し、画像を作らない'
       end
     end
@@ -222,7 +232,7 @@ describe GamesController, type: :request do
         body = { error: { code: 'moderation_blocked' } }.to_json
         stub_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT'))
           .to_return(status: 400, body:, headers: { 'Content-Type' => 'application/json' })
-        post games_create_path, params: { words: %w[りす すいか] }
+        post games_create_path, params: { words: %w[りす すいか かえる るびー びーる] }
         error = response.parsed_body['error']
         expect(error).to include('ちがうことばで試してね')
         expect(error).not_to include('ステータスコード')
@@ -231,7 +241,7 @@ describe GamesController, type: :request do
 
       it 'そのほかのエラーでは、時間をおいて試すよう伝える' do
         stub_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT')).to_return(status: 500, body: '')
-        post games_create_path, params: { words: %w[りす すいか] }
+        post games_create_path, params: { words: %w[りす すいか かえる るびー びーる] }
         error = response.parsed_body['error']
         expect(error).to include('時間をおいてもう一度試してね')
         expect(error).not_to include('ステータスコード')
@@ -241,7 +251,7 @@ describe GamesController, type: :request do
     context '不適切語チェックができなかった場合' do
       it '画像を作らずに 503 を返す' do
         allow(WordFilterService).to receive(:filter_words).and_return(nil)
-        post games_create_path, params: { words: %w[りす すいか] }
+        post games_create_path, params: { words: %w[りす すいか かえる るびー びーる] }
         expect(response.status).to eq 503
         expect(ImageGenerate.count).to eq 0
         expect(a_request(:post, ENV.fetch('AZURE_OPENAI_IMAGE_ENDPOINT'))).not_to have_been_made
