@@ -114,7 +114,8 @@
       </div>
       <div id="game-over-popup" class="hidden" style="display: none;">
         <div id="game-over-content">
-          <p>ゲーム終了！<br>最後の文字が「ん」で終わってるよ！</p>
+          <%# 終わったわけ（「ん」で終わった・時間切れ #119）は game.js が入れかえる %>
+          <p id="game-over-message">ゲーム終了！<br>最後の文字が「ん」で終わってるよ！</p>
           <div class="game-score" aria-live="polite"></div>
           <button id="generate-image-after-game" class="game-button game-button--primary">画像生成</button>
           <button id="restart-game" class="game-button">もういちど</button>

@@ -1089,9 +1089,10 @@ button {
   -webkit-overflow-scrolling: touch;
 }
 
-/* タイム（#73）は、単語数と同じ形のバッジにして隣に並べる */
+/* タイム（#73）と時間制限の残りの時間（#119）は、単語数と同じ形のバッジにして隣に並べる */
 #word-count,
-#typing-time {
+#typing-time,
+#time-limit {
   font-family: "Comic Sans MS", cursive;
   font-size: 20px;
   font-weight: bold;
@@ -1122,12 +1123,24 @@ button {
   }
 }
 
-#typing-time {
+#typing-time,
+#time-limit {
   margin-left: 8px;
 }
 
+#time-limit[hidden] {
+  display: none;
+}
+
+/* 残り 3 秒からは赤にして、時間切れが近いことを知らせる（#119） */
+#time-limit.is-urgent {
+  animation: none;
+  background-color: #dc2626;
+}
+
 #word-count:hover,
-#typing-time:hover {
+#typing-time:hover,
+#time-limit:hover {
   transform: scale(1.1) skewX(-10deg);
   cursor: default;
 }
@@ -1323,7 +1336,8 @@ button {
   }
 
   #word-count,
-  #typing-time {
+  #typing-time,
+  #time-limit {
     font-family: "Mochiy Pop One", sans-serif;
     text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
   }

@@ -82,6 +82,16 @@
                   辞書にない言葉禁止
                 </label>
               </div>
+              <%# 時間制限（#119）。1 つの単語ごとに数え、時間切れでゲーム終了。0 は「なし」 %>
+              <div class='sound'>
+                <label for="time-limit-select">時間制限</label>
+                <select id="time-limit-select">
+                  <option value="0">なし</option>
+                  <option value="10">10秒</option>
+                  <option value="30">30秒</option>
+                  <option value="60">60秒</option>
+                </select>
+              </div>
             </div>
           </li>
           <li>
