@@ -109,3 +109,4 @@ jobs:
         bundle exec rspec spec/system/time_limit_spec.rb
         bundle exec rspec spec/system/generate_min_words_spec.rb
         bundle exec rspec spec/requests/dictionary_credit_spec.rb
+        bundle exec rspec spec/system/min_word_length_spec.rb

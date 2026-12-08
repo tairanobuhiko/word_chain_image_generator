@@ -25,6 +25,8 @@ const SINGLE_CHAR_SETTING_KEY = "singleCharBlocked";
 const UNKNOWN_WORD_SETTING_KEY = "unknownWordBlocked";
 const TIME_LIMIT_SETTING_KEY = "timeLimitSeconds";
 const TIME_LIMIT_CHOICES = [0, 10, 30, 60]; // 時間制限（#119）の秒数。0 は「なし」
+const MIN_WORD_LENGTH_SETTING_KEY = "minWordLength";
+const MIN_WORD_LENGTH_CHOICES = [0, 2, 3, 4, 5]; // 〇文字以上しばり（#120）の文字数。0 は「なし」
 function loadToggleSetting(key) {
   try {
     return sessionStorage.getItem(key) !== "false";
@@ -43,20 +45,21 @@ let isSeEnabled = loadToggleSetting(SE_SETTING_KEY); // 効果音（タイピン
 let isNavigateEnabled = loadToggleSetting(NAVIGATE_SETTING_KEY); // 続けて打てるキーを色で案内するか
 let isSingleCharBlocked = loadToggleSetting(SINGLE_CHAR_SETTING_KEY); // 1 文字のことばを使えなくするか
 let isUnknownWordBlocked = loadToggleSetting(UNKNOWN_WORD_SETTING_KEY); // 辞書にないことばを使えなくするか
-let timeLimitSeconds = loadTimeLimit(); // 1 つの単語を打つ時間制限（秒）。0 は「なし」
+let timeLimitSeconds = loadChoiceSetting(TIME_LIMIT_SETTING_KEY, TIME_LIMIT_CHOICES); // 1 つの単語を打つ時間制限（秒）。0 は「なし」
+let minWordLength = loadChoiceSetting(MIN_WORD_LENGTH_SETTING_KEY, MIN_WORD_LENGTH_CHOICES); // 〇文字以上しばりの文字数。0 は「なし」
 
-// 時間制限（#119）は ON / OFF ではなく秒数なので、別に読み書きする。はじめは「なし」
-function loadTimeLimit() {
+// 時間制限（#119）と〇文字以上しばり（#120）は ON / OFF ではなく数なので、別に読み書きする。はじめは 0（「なし」）
+function loadChoiceSetting(key, choices) {
   try {
-    const seconds = Number(sessionStorage.getItem(TIME_LIMIT_SETTING_KEY));
-    return TIME_LIMIT_CHOICES.includes(seconds) ? seconds : 0;
+    const value = Number(sessionStorage.getItem(key));
+    return choices.includes(value) ? value : 0;
   } catch {
     return 0;
   }
 }
-function saveTimeLimit(seconds) {
+function saveChoiceSetting(key, value) {
   try {
-    sessionStorage.setItem(TIME_LIMIT_SETTING_KEY, String(seconds));
+    sessionStorage.setItem(key, String(value));
   } catch {
     // 保存先が使えないときは、この画面の中だけで切り替える
   }
@@ -82,8 +85,11 @@ document.addEventListener("change", (event) => {
     saveToggleSetting(UNKNOWN_WORD_SETTING_KEY, isUnknownWordBlocked);
   } else if (event.target.id === "time-limit-select") {
     timeLimitSeconds = Number(event.target.value);
-    saveTimeLimit(timeLimitSeconds);
+    saveChoiceSetting(TIME_LIMIT_SETTING_KEY, timeLimitSeconds);
     updateTypingTime(); // 残りの時間のバッジを、その場で出す・消す
+  } else if (event.target.id === "min-word-length-select") {
+    minWordLength = Number(event.target.value);
+    saveChoiceSetting(MIN_WORD_LENGTH_SETTING_KEY, minWordLength);
   }
 });
 
@@ -99,6 +105,8 @@ document.addEventListener("turbo:load", () => {
   if (unknownWordToggle) unknownWordToggle.checked = isUnknownWordBlocked;
   const timeLimitSelect = document.getElementById("time-limit-select");
   if (timeLimitSelect) timeLimitSelect.value = String(timeLimitSeconds);
+  const minWordLengthSelect = document.getElementById("min-word-length-select");
+  if (minWordLengthSelect) minWordLengthSelect.value = String(minWordLength);
 });
 
 // #################################
@@ -571,6 +579,13 @@ function setupGameListeners() {
     if (isSingleCharBlocked && [...normalizedInput.trim()].length === 1) {
       playNgSound();
       showFeedback("1 文字のことばは つかえないよ！");
+      return false;
+    }
+
+    // 〇文字以上しばり（#120、メニューで選ぶ）。書いた文字の数で数える（小さい字や「ー」も 1 文字）
+    if (minWordLength > 0 && [...normalizedInput.trim()].length < minWordLength) {
+      playNgSound();
+      showFeedback(`${minWordLength} 文字いじょうの ことばを つかってね！`);
       return false;
     }
 

@@ -92,6 +92,17 @@
                   <option value="60">60秒</option>
                 </select>
               </div>
+              <%# 〇文字以上しばり（#120）。決めた文字数より短いことばを弾く。0 は「なし」 %>
+              <div class='sound'>
+                <label for="min-word-length-select">文字数しばり</label>
+                <select id="min-word-length-select">
+                  <option value="0">なし</option>
+                  <option value="2">2文字以上</option>
+                  <option value="3">3文字以上</option>
+                  <option value="4">4文字以上</option>
+                  <option value="5">5文字以上</option>
+                </select>
+              </div>
             </div>
           </li>
           <li>
