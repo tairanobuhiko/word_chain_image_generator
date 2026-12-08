@@ -14,10 +14,6 @@ RSpec.describe 'かな入力モードと隠しモード /kana', type: :system do
     expect(page).to have_css('#typing-input')
   end
 
-  def chain_words
-    all('#word-chain-status-container .word-item', minimum: 0).map { |node| node.text.lines.first.strip }
-  end
-
   describe 'ふつうのゲーム画面' do
     before { open_game }
 
@@ -36,7 +32,7 @@ RSpec.describe 'かな入力モードと隠しモード /kana', type: :system do
       put_word('日本語')
       find('#typing-input').send_keys(:enter)
       expect(page).to have_css('#feedback-message.is-shown[data-kind="rule"]', text: 'ひらがなか カタカナで うってね')
-      expect(chain_words).to be_empty
+      expect_chain_words([])
     end
 
     it '英字や数字の入った単語も足さない' do
@@ -45,13 +41,13 @@ RSpec.describe 'かな入力モードと隠しモード /kana', type: :system do
         find('#typing-input').send_keys(:enter)
         expect(page).to have_css('#feedback-message.is-shown', text: 'ひらがなか カタカナで うってね')
       end
-      expect(chain_words).to be_empty
+      expect_chain_words([])
     end
 
     it 'カタカナと「ー」の単語は足せる' do
       put_word('ラッパー')
       find('#typing-input').send_keys(:enter)
-      expect(chain_words).to eq ['ラッパー']
+      expect_chain_words(['ラッパー'])
     end
 
     it '画面に /kana へのリンクはない' do
@@ -76,14 +72,14 @@ RSpec.describe 'かな入力モードと隠しモード /kana', type: :system do
     it 'かなで打った単語を、Enter で足せる' do
       fill_in 'typing-input', with: 'りんご'
       find('#typing-input').send_keys(:enter)
-      expect(chain_words).to eq ['りんご']
+      expect_chain_words(['りんご'])
     end
 
     it '漢字に変換した単語は足さずに知らせる' do
       fill_in 'typing-input', with: '林檎'
       find('#typing-input').send_keys(:enter)
       expect(page).to have_css('#feedback-message.is-shown', text: 'ひらがなか カタカナで うってね')
-      expect(chain_words).to be_empty
+      expect_chain_words([])
     end
   end
 end

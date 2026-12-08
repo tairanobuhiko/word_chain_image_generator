@@ -15,10 +15,6 @@ RSpec.describe '辞書にないことばを弾く決まり', type: :system do
     find('#typing-input').send_keys(romaji, :enter)
   end
 
-  def chain_words
-    all('#word-chain-status-container .word-item', minimum: 0).map { |node| node.text.lines.first.strip }
-  end
-
   it 'メニューにスイッチがあり、はじめは ON になっている' do
     open_menu
     expect(page).to have_checked_field('辞書にない言葉禁止')
@@ -27,7 +23,7 @@ RSpec.describe '辞書にないことばを弾く決まり', type: :system do
   it 'ON のとき、辞書にないことばは足さずに知らせる' do
     type_word('ringopa')
     expect(page).to have_css('#feedback-message.is-shown[data-kind="rule"]', text: 'じしょに ない ことばかも？')
-    expect(chain_words).to be_empty
+    expect_chain_words([])
   end
 
   it 'ON のとき、辞書にあることばと、辞書のことば 2 つに分けられることばは足せる' do
@@ -36,7 +32,7 @@ RSpec.describe '辞書にないことばを弾く決まり', type: :system do
     type_word('gorira')
     expect(page).to have_content('現在の単語数: 2')
     type_word('rakkosyo-')
-    expect(chain_words).to eq %w[りんご ごりら らっこしょー]
+    expect_chain_words(%w[りんご ごりら らっこしょー])
   end
 
   it 'ON のとき、しりとりがつながらないことばには、辞書より先に「〇から始めてね！」を出す' do
@@ -63,7 +59,7 @@ RSpec.describe '辞書にないことばを弾く決まり', type: :system do
     type_word('kaeru') # りす のあとなので「す」から始まらず、弾かれる
     type_word('suika')
     expect(page).to have_css('#word-chain-status-container .word-item', text: 'すいか', wait: 20)
-    expect(chain_words).to eq %w[りす すいか]
+    expect_chain_words(%w[りす すいか])
     # 単語ごとのタイムは Enter を押した時刻で区切るので、辞書の返事を待った 3 秒は入らない
     first_word_seconds = find('#word-chain-status-container .word-item', text: 'りす').find('.word-time').text.to_i
     expect(first_word_seconds).to be < 3
@@ -74,7 +70,7 @@ RSpec.describe '辞書にないことばを弾く決まり', type: :system do
     uncheck '辞書にない言葉禁止'
     close_menu
     type_word('ringopa')
-    expect(chain_words).to eq %w[りんごぱ]
+    expect_chain_words(%w[りんごぱ])
 
     visit root_path
     open_menu
