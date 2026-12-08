@@ -980,7 +980,9 @@ function setupGameListeners() {
     showGeneratingMessage(container);
     // 前に作った画像のボタンは、新しい画像の生成中には出さない
     document
-      .querySelectorAll("#image-modal .download-button, #image-modal .share-button")
+      .querySelectorAll(
+        "#image-modal .download-button, #image-modal .share-button, #image-modal .image-style-note"
+      )
       .forEach((button) => button.remove());
     document.getElementById("show-image-button").hidden = true;
     openImageModal(); // 押した時点でモーダル画面を開き、その中で待ってもらう
@@ -994,7 +996,11 @@ function setupGameListeners() {
         "X-CSRF-Token":
           document.querySelector('meta[name="csrf-token"]')?.content ?? "",
       },
-      body: JSON.stringify({ words: shareWords }),
+      // 選んだ画風（#111）も送る。「おまかせ」のときは random
+      body: JSON.stringify({
+        words: shareWords,
+        style: document.getElementById("image-style")?.value,
+      }),
     })
       .then((response) => response.json())
       .then((data) => {
@@ -1013,6 +1019,13 @@ function setupGameListeners() {
         const imageElement = document.createElement("img");
         imageElement.src = `data:image/jpeg;base64,${data.image}`;
         container.appendChild(imageElement); // コンテナに画像を追加
+        // どの画風で作ったかを、画像の下に出す（#111）。画像の入れ物は横に並べる作りなので、入れ物のすぐ後ろに置く
+        if (data.image_style) {
+          const styleNote = document.createElement("p");
+          styleNote.className = "image-style-note";
+          styleNote.textContent = `えのふんいき: ${data.image_style}`;
+          container.after(styleNote);
+        }
 
         // 既存のダウンロードボタンを削除
         const existingDownloadButton =

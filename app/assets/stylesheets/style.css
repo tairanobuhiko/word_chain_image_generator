@@ -1610,3 +1610,38 @@ button {
   user-select: none;
   -webkit-touch-callout: none;
 }
+
+/* 画風を選ぶ欄（#111）。画像生成ボタンの上（今日あと何回作れるかの上）に置き、選んだ画風の名前は真ん中にそろえる */
+.image-style-select {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+
+.image-style-select label {
+  color: #9d174d;
+  font-weight: bold;
+}
+
+#image-style {
+  min-width: 180px;
+  padding: 6px 12px;
+  border: 2px solid #f9a8d4;
+  border-radius: 999px;
+  background-color: #fff;
+  color: #be185d;
+  font-size: 16px; /* iPhone の Safari は、16px より小さいと押したときにズームする */
+  font-weight: bold;
+  text-align: center;
+  text-align-last: center;
+}
+
+/* できた画像の画風の名前（#111）。モーダル画面と詳細ページで使う */
+.image-style-note {
+  margin: 8px 0 0;
+  color: #9d174d;
+  font-weight: bold;
+  text-align: center;
+}
