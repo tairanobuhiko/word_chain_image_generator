@@ -1,9 +1,14 @@
-# しりとりで、存在しないことばを弾くための辞書（#113）
-# 読みの一覧（vendor/dictionary/word_readings.txt）は、IPAdic の名詞と、地名・組織などの固有名詞の読み（人名は入れない）
-# 作り方は lib/tasks/word_dictionary.rake。IPAdic の決まりは vendor/dictionary/COPYING_IPADIC
+# しりとりで、存在しないことばを弾くための辞書（#113、#124）
+# 読みの一覧は 3 つの辞書から取り出した名詞の読み（人名は入れない）。合わせて使う
+# - word_readings.txt: IPAdic（地名・組織などの固有名詞も）
+# - jmdict_readings.txt: JMdict（新しめのカタカナのことばや略語が多い）
+# - sudachi_readings.txt: SudachiDict small（今も更新されている。商品名なども）
+# 作り方は lib/tasks/word_dictionary.rake。辞書の出どころと決まりは vendor/dictionary/README.md
 # 辞書にないけれど使いたいことばは、手で足す単語のファイル（vendor/dictionary/extra_words.txt）に書く。辞書を作り直しても消えない
 class WordDictionary
-  PATH = Rails.root.join('vendor/dictionary/word_readings.txt')
+  PATHS = %w[word_readings.txt jmdict_readings.txt sudachi_readings.txt].map do |name|
+    Rails.root.join('vendor/dictionary', name)
+  end.freeze
   EXTRA_PATH = Rails.root.join('vendor/dictionary/extra_words.txt')
   KANA_WORD = /\A[ぁ-ゖァ-ヺー]+\z/
   # つなぎのことばを 2 つに分けるとき、短い方は 2 文字以上、長い方は 3 文字以上
@@ -31,9 +36,10 @@ class WordDictionary
     end
   end
 
-  # 14 万件ほどの読みと、手で足す単語を、はじめて使うときに読み込む
+  # 3 つの辞書の読み（重なりを除いて 33 万件ほど）と、手で足す単語を、はじめて使うときに読み込む
   def self.readings
-    @readings ||= Set.new(File.readlines(PATH, chomp: true)).merge(extra_readings)
+    @readings ||= PATHS.each_with_object(Set.new) { |path, set| set.merge(File.readlines(path, chomp: true)) }
+                       .merge(extra_readings)
   end
 
   # 手で足す単語。1 行 1 語で、ひらがなでもカタカナでもよい。「#」で始まる行・空の行・かな以外の行は読まない
