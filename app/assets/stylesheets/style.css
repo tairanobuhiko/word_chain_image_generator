@@ -1671,3 +1671,19 @@ button {
 #game-over-note[hidden] {
   display: none;
 }
+
+/* しりとりのお題（#121）。単語数・タイムのバッジの下、しりとりフィールドの上に出す */
+#word-theme {
+  width: fit-content;
+  margin: 8px auto 0;
+  padding: 4px 16px;
+  border: 2px solid #f9a8d4;
+  border-radius: 999px;
+  background-color: #fff;
+  color: #be185d;
+  font-weight: bold;
+}
+
+#word-theme[hidden] {
+  display: none;
+}
