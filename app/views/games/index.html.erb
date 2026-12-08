@@ -116,6 +116,8 @@
         <div id="game-over-content">
           <%# 終わったわけ（「ん」で終わった・時間切れ #119）は game.js が入れかえる %>
           <p id="game-over-message">ゲーム終了！<br>最後の文字が「ん」で終わってるよ！</p>
+          <%# ことばが 5 つ未満で画像を作れないときのわけ（#123）。game.js が出し入れする %>
+          <p id="game-over-note" hidden>ことばを 5 こ つなぐと 画像を つくれるよ</p>
           <div class="game-score" aria-live="polite"></div>
           <button id="generate-image-after-game" class="game-button game-button--primary">画像生成</button>
           <button id="restart-game" class="game-button">もういちど</button>

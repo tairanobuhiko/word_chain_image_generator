@@ -14,7 +14,7 @@ RSpec.describe '外部サービスの差しかえ', type: :request do
       .to_return(status: 200, body: { data: [{ b64_json: dummy_b64 }] }.to_json,
                  headers: { 'Content-Type' => 'application/json' })
 
-    post games_create_path, params: { words: %w[りす すいか] }
+    post games_create_path, params: { words: %w[りす すいか かえる るびー びーる] }
 
     expect(response.status).to eq 200
     record = ImageGenerate.last

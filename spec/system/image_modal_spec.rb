@@ -126,8 +126,10 @@ RSpec.describe 'できた画像を見せるモーダル画面', type: :system do
   it 'ゲーム終了のポップアップから「画像生成」を押しても、同じモーダル画面で見られる' do
     visit root_path
     find('#close-how-to-play-icon').click
-    put_word('みかん')
-    click_on('return')
+    %w[りす すいか かえる るびー びん].each do |word| # ことばが 5 つないと、画像を作れない（#123）
+      put_word(word)
+      click_on('return')
+    end
     within_game_over_popup { click_on('画像生成') }
     expect(page).to have_css('#image-modal[open] img', wait: 180)
   end
@@ -135,12 +137,14 @@ RSpec.describe 'できた画像を見せるモーダル画面', type: :system do
   it 'ゲーム終了のポップアップから開いたモーダル画面で Enter を押しても、ゲームがやり直しにならない' do
     visit root_path
     find('#close-how-to-play-icon').click
-    put_word('みかん')
-    click_on('return')
+    %w[りす すいか かえる るびー びん].each do |word| # ことばが 5 つないと、画像を作れない（#123）
+      put_word(word)
+      click_on('return')
+    end
     within_game_over_popup { click_on('画像生成') }
     expect(page).to have_css('#image-modal[open] img', wait: 180)
     find('#image-modal').send_keys(:enter)
-    expect(page).to have_css('#word-chain-status-container', text: 'みかん')
+    expect(page).to have_css('#word-chain-status-container', text: 'びん')
   end
 
   it '「もういちど」を押すと、前の画像と「画像を見る」が消える' do

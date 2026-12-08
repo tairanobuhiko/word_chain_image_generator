@@ -1659,3 +1659,15 @@ button {
   font-weight: bold;
   text-align: center;
 }
+
+/* ゲーム終了の画面で、ことばが 5 つ未満で画像を作れないときのわけ（#123） */
+#game-over-note {
+  margin: 4px 0 8px;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+#game-over-note[hidden] {
+  display: none;
+}

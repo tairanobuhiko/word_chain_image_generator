@@ -16,6 +16,7 @@ waitingSound.volume = 0.1;
 let keyListenerAdded = false;
 let isGenerating = false; // 画像生成の応答待ちか（連打による重複リクエストを防ぐ）
 let isGenerated = false; // 今の単語で画像を作り終えたか（同じ単語での再生成を防ぐ）
+const MIN_WORDS_FOR_IMAGE = 5; // 画像を作れるのは、ことばを 5 つ以上つないだとき（サーバーの GamesController::MIN_WORDS と同じ）
 // メニューのスイッチの設定（効果音 #69、ナビゲートモード #86、1 文字のことば #89、辞書にないことば #113）。同じタブの中では、画面を移っても読み込み直しても覚えておき、
 // タブを閉じると ON に戻る（sessionStorage はタブごとに分かれ、タブを閉じると消える）
 const SE_SETTING_KEY = "seEnabled";
@@ -935,7 +936,8 @@ function setupGameListeners() {
     const generateImageButton = document.getElementById(
       "generate-image-after-game"
     );
-    generateImageButton.disabled = remainingCount === 0; // 今日はもう作れないときは押せない（#74）
+    // ゲーム画面の「画像生成」と同じ決まりで押せるかを決める（#123）。gameOver は「ん」で終わる単語を足す前に呼ばれるので、足し終えてから決める
+    queueMicrotask(updateGameOverGenerateButton);
 
     generateImageButton.removeEventListener("click", handleGenerateImageClick);
     generateImageButton.addEventListener("click", handleGenerateImageClick);
@@ -1202,17 +1204,30 @@ function setupGameListeners() {
       sendWordsToBackend();
     });
 
+  // 画像を作れるか。単語が 5 つ未満、生成中、生成済み、今日はもう作れない（#74）ときは作れない
+  // ゲーム画面とゲーム終了の画面の「画像生成」は、どちらもこの決まりで押せるかを決める（#123）
+  function canGenerateImage() {
+    return (
+      usedWords.length >= MIN_WORDS_FOR_IMAGE &&
+      !isGenerating &&
+      !isGenerated &&
+      remainingCount !== 0
+    );
+  }
+
+  // ゲーム終了の画面の「画像生成」（#123）。ことばが 5 つ未満で押せないときは、わけを出す
+  function updateGameOverGenerateButton() {
+    document.getElementById("generate-image-after-game").disabled =
+      !canGenerateImage();
+    document.getElementById("game-over-note").hidden =
+      usedWords.length >= MIN_WORDS_FOR_IMAGE;
+  }
+
   function updateGenerateImageButtonState() {
     const generateImageButton = document.getElementById(
       "generate-image-button"
     );
-    // 単語が5つ未満、生成中、生成済み、今日はもう作れない（#74）ときは押せない
-    if (
-      usedWords.length < 5 ||
-      isGenerating ||
-      isGenerated ||
-      remainingCount === 0
-    ) {
+    if (!canGenerateImage()) {
       generateImageButton.disabled = true; // 押せないときは、ボタンを非活性化
     } else {
       generateImageButton.disabled = false; // 配列に要素がある場合、ボタンを活性化

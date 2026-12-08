@@ -1,4 +1,5 @@
 class GamesController < ApplicationController
+  MIN_WORDS = 5 # 画像を作れるのは、ことばを 5 つ以上つないだとき（#123。画面の画像生成ボタンと同じ決まり）
   MAX_WORDS = 50
   MAX_WORD_LENGTH = 20
   KANA_WORD = /\A[ぁ-ゖァ-ヺー]+\z/ # ひらがな・カタカナ・長音記号
@@ -113,6 +114,7 @@ class GamesController < ApplicationController
   def check_words
     words = params[:words]
     return render_word_error('単語が正しくありません', :bad_request) unless valid_words?(words)
+    return render_word_error("ことばを #{MIN_WORDS} こ つなぐと 画像を つくれるよ", :bad_request) if words.length < MIN_WORDS
 
     @filtered_words = WordFilterService.filter_words(words)
     if @filtered_words.nil?
