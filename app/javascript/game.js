@@ -22,6 +22,8 @@ const SE_SETTING_KEY = "seEnabled";
 const NAVIGATE_SETTING_KEY = "navigateEnabled";
 const SINGLE_CHAR_SETTING_KEY = "singleCharBlocked";
 const UNKNOWN_WORD_SETTING_KEY = "unknownWordBlocked";
+const TIME_LIMIT_SETTING_KEY = "timeLimitSeconds";
+const TIME_LIMIT_CHOICES = [0, 10, 30, 60]; // 時間制限（#119）の秒数。0 は「なし」
 function loadToggleSetting(key) {
   try {
     return sessionStorage.getItem(key) !== "false";
@@ -40,6 +42,24 @@ let isSeEnabled = loadToggleSetting(SE_SETTING_KEY); // 効果音（タイピン
 let isNavigateEnabled = loadToggleSetting(NAVIGATE_SETTING_KEY); // 続けて打てるキーを色で案内するか
 let isSingleCharBlocked = loadToggleSetting(SINGLE_CHAR_SETTING_KEY); // 1 文字のことばを使えなくするか
 let isUnknownWordBlocked = loadToggleSetting(UNKNOWN_WORD_SETTING_KEY); // 辞書にないことばを使えなくするか
+let timeLimitSeconds = loadTimeLimit(); // 1 つの単語を打つ時間制限（秒）。0 は「なし」
+
+// 時間制限（#119）は ON / OFF ではなく秒数なので、別に読み書きする。はじめは「なし」
+function loadTimeLimit() {
+  try {
+    const seconds = Number(sessionStorage.getItem(TIME_LIMIT_SETTING_KEY));
+    return TIME_LIMIT_CHOICES.includes(seconds) ? seconds : 0;
+  } catch {
+    return 0;
+  }
+}
+function saveTimeLimit(seconds) {
+  try {
+    sessionStorage.setItem(TIME_LIMIT_SETTING_KEY, String(seconds));
+  } catch {
+    // 保存先が使えないときは、この画面の中だけで切り替える
+  }
+}
 
 document.addEventListener("turbo:load", setupGameListeners);
 
@@ -59,6 +79,10 @@ document.addEventListener("change", (event) => {
   } else if (event.target.id === "unknown-word-toggle") {
     isUnknownWordBlocked = event.target.checked;
     saveToggleSetting(UNKNOWN_WORD_SETTING_KEY, isUnknownWordBlocked);
+  } else if (event.target.id === "time-limit-select") {
+    timeLimitSeconds = Number(event.target.value);
+    saveTimeLimit(timeLimitSeconds);
+    updateTypingTime(); // 残りの時間のバッジを、その場で出す・消す
   }
 });
 
@@ -72,6 +96,8 @@ document.addEventListener("turbo:load", () => {
   if (singleCharToggle) singleCharToggle.checked = isSingleCharBlocked;
   const unknownWordToggle = document.getElementById("unknown-word-toggle");
   if (unknownWordToggle) unknownWordToggle.checked = isUnknownWordBlocked;
+  const timeLimitSelect = document.getElementById("time-limit-select");
+  if (timeLimitSelect) timeLimitSelect.value = String(timeLimitSeconds);
 });
 
 // #################################
@@ -111,6 +137,9 @@ let typingStartedAt = null; // スタートした時刻（ミリ秒）
 let typingStoppedAt = null; // 止めた時刻（ミリ秒）
 let lastWordAt = null; // 前に単語が足された時刻。単語ごとのタイムはここから数える
 let typingTimer = null;
+// 時間制限（#119）。辞書を確かめている単語があるうちは、時間切れにしない（Enter は時間内に押されている）
+let pendingWordCount = 0;
+let onTimeUp = null; // 時間切れのときの処理。ゲーム画面の準備で入れる
 
 function elapsedSeconds(from, to) {
   return Math.floor((to - from) / 1000);
@@ -119,11 +148,27 @@ function elapsedSeconds(from, to) {
 function updateTypingTime() {
   const typingTime = document.getElementById("typing-time");
   if (!typingTime) return;
+  const now = typingStoppedAt ?? Date.now();
   const seconds =
-    typingStartedAt === null
-      ? 0
-      : elapsedSeconds(typingStartedAt, typingStoppedAt ?? Date.now());
+    typingStartedAt === null ? 0 : elapsedSeconds(typingStartedAt, now);
   typingTime.textContent = `タイム: ${seconds}秒`;
+  updateTimeLimit(now);
+}
+
+// 残りの時間のバッジを出し、時間切れならゲームを終える（#119）。前に単語が足されてから（1 つめはスタートから）数える
+function updateTimeLimit(now) {
+  const badge = document.getElementById("time-limit");
+  if (!badge) return;
+  badge.hidden = timeLimitSeconds === 0;
+  if (timeLimitSeconds === 0) return;
+  const remaining =
+    lastWordAt === null
+      ? timeLimitSeconds
+      : Math.max(timeLimitSeconds - elapsedSeconds(lastWordAt, now), 0);
+  badge.textContent = `のこり: ${remaining}秒`;
+  badge.classList.toggle("is-urgent", lastWordAt !== null && remaining <= 3);
+  const isRunning = typingStartedAt !== null && typingStoppedAt === null;
+  if (isRunning && remaining === 0 && pendingWordCount === 0) onTimeUp?.();
 }
 
 function startTypingTime() {
@@ -348,7 +393,7 @@ function setupGameListeners() {
 
   // 単語数カウンタの要素を作成。Turbo が保存した写しから見せた画面には前のバッジが残っているので、消してから作る（#83）
   document
-    .querySelectorAll("#word-count, #typing-time")
+    .querySelectorAll("#word-count, #typing-time, #time-limit")
     .forEach((badge) => badge.remove());
   const wordCountContainer = document.createElement("div");
   wordCountContainer.id = "word-count";
@@ -359,7 +404,16 @@ function setupGameListeners() {
   const typingTimeContainer = document.createElement("div");
   typingTimeContainer.id = "typing-time";
   wordCountContainer.after(typingTimeContainer);
+  // 時間制限の残りの時間（#119）を、タイムの隣に作成。「なし」のときは隠す
+  const timeLimitContainer = document.createElement("div");
+  timeLimitContainer.id = "time-limit";
+  typingTimeContainer.after(timeLimitContainer);
   resetTypingTime();
+  // 時間切れ（#119）になったら、NG の音を鳴らしてゲームを終える
+  onTimeUp = () => {
+    playNgSound();
+    gameOver("time-up");
+  };
 
   // フィードバックメッセージを表示する関数
   // 知らせをキーボードの上に 2 秒出す（#88）。kind は "typo"（打ちまちがい・赤）か "rule"（しりとりの決まり・オレンジ）
@@ -528,7 +582,12 @@ function setupGameListeners() {
   let wordQueue = Promise.resolve();
   function addPhraseAndArrow(phrase) {
     const enteredAt = Date.now(); // 単語ごとのタイムは、Enter を押した時刻で区切る
-    wordQueue = wordQueue.then(() => submitWord(phrase, enteredAt));
+    pendingWordCount += 1;
+    wordQueue = wordQueue
+      .then(() => submitWord(phrase, enteredAt))
+      .finally(() => {
+        pendingWordCount -= 1;
+      });
     return wordQueue;
   }
 
@@ -860,7 +919,12 @@ function setupGameListeners() {
       .catch((error) => console.error("スコアを出せませんでした:", error));
   }
 
-  function gameOver() {
+  // reason: 終わったわけ。"time-up" は時間切れ（#119）、それ以外は「ん」で終わった
+  function gameOver(reason) {
+    document.getElementById("game-over-message").innerHTML =
+      reason === "time-up"
+        ? "ゲーム終了！<br>時間切れ！"
+        : "ゲーム終了！<br>最後の文字が「ん」で終わってるよ！";
     stopTypingTime(); // 「ん」で終わったら、タイムを止める（#73）
     // gameOver は、「ん」で終わる単語をしりとりに足す前に呼ばれる。足し終えてからスコアを送る（#5）
     queueMicrotask(finishGame);
