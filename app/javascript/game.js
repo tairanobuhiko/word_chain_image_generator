@@ -27,11 +27,16 @@ const TIME_LIMIT_SETTING_KEY = "timeLimitSeconds";
 const TIME_LIMIT_CHOICES = [0, 10, 30, 60]; // 時間制限（#119）の秒数。0 は「なし」
 const MIN_WORD_LENGTH_SETTING_KEY = "minWordLength";
 const MIN_WORD_LENGTH_CHOICES = [0, 2, 3, 4, 5]; // 〇文字以上しばり（#120）の文字数。0 は「なし」
-function loadToggleSetting(key) {
+const WORD_THEME_SETTING_KEY = "wordThemeShown";
+// しりとりのお題（#121）。ON のときは、ゲームの始めと「もういちど」のたびに 1 つランダムに出す。目標として見せるだけで、合わないことばも弾かない
+const WORD_THEMES = ["どうぶつ", "たべもの", "くだもの", "やさい", "のりもの", "むし", "うみのいきもの", "おしごと", "いえにあるもの", "がっこうにあるもの"];
+// defaultValue: まだ一度も切り替えていないときの値。お題（#121）だけは、はじめは OFF
+function loadToggleSetting(key, defaultValue = true) {
   try {
-    return sessionStorage.getItem(key) !== "false";
+    const saved = sessionStorage.getItem(key);
+    return saved === null ? defaultValue : saved !== "false";
   } catch {
-    return true; // 保存先が使えないブラウザでは、いつも ON から始める
+    return defaultValue; // 保存先が使えないブラウザでは、いつもはじめの値から始める
   }
 }
 function saveToggleSetting(key, value) {
@@ -47,6 +52,20 @@ let isSingleCharBlocked = loadToggleSetting(SINGLE_CHAR_SETTING_KEY); // 1 文�
 let isUnknownWordBlocked = loadToggleSetting(UNKNOWN_WORD_SETTING_KEY); // 辞書にないことばを使えなくするか
 let timeLimitSeconds = loadChoiceSetting(TIME_LIMIT_SETTING_KEY, TIME_LIMIT_CHOICES); // 1 つの単語を打つ時間制限（秒）。0 は「なし」
 let minWordLength = loadChoiceSetting(MIN_WORD_LENGTH_SETTING_KEY, MIN_WORD_LENGTH_CHOICES); // 〇文字以上しばりの文字数。0 は「なし」
+let isWordThemeShown = loadToggleSetting(WORD_THEME_SETTING_KEY, false); // お題を出すか（はじめは OFF）
+let wordTheme = null; // 今のお題
+
+// お題（#121）を出す。pickNew が true か、まだお題がないときは、一覧からランダムに選び直す。OFF のときは隠す
+function showWordTheme(pickNew) {
+  const element = document.getElementById("word-theme");
+  if (!element) return;
+  element.hidden = !isWordThemeShown;
+  if (!isWordThemeShown) return;
+  if (pickNew || wordTheme === null) {
+    wordTheme = WORD_THEMES[Math.floor(Math.random() * WORD_THEMES.length)];
+  }
+  element.textContent = `おだい: ${wordTheme}`;
+}
 
 // 時間制限（#119）と〇文字以上しばり（#120）は ON / OFF ではなく数なので、別に読み書きする。はじめは 0（「なし」）
 function loadChoiceSetting(key, choices) {
@@ -90,6 +109,10 @@ document.addEventListener("change", (event) => {
   } else if (event.target.id === "min-word-length-select") {
     minWordLength = Number(event.target.value);
     saveChoiceSetting(MIN_WORD_LENGTH_SETTING_KEY, minWordLength);
+  } else if (event.target.id === "word-theme-toggle") {
+    isWordThemeShown = event.target.checked;
+    saveToggleSetting(WORD_THEME_SETTING_KEY, isWordThemeShown);
+    showWordTheme(isWordThemeShown); // ON にしたら、その場でお題を選んで出す
   }
 });
 
@@ -107,6 +130,8 @@ document.addEventListener("turbo:load", () => {
   if (timeLimitSelect) timeLimitSelect.value = String(timeLimitSeconds);
   const minWordLengthSelect = document.getElementById("min-word-length-select");
   if (minWordLengthSelect) minWordLengthSelect.value = String(minWordLength);
+  const wordThemeToggle = document.getElementById("word-theme-toggle");
+  if (wordThemeToggle) wordThemeToggle.checked = isWordThemeShown;
 });
 
 // #################################
@@ -402,7 +427,7 @@ function setupGameListeners() {
 
   // 単語数カウンタの要素を作成。Turbo が保存した写しから見せた画面には前のバッジが残っているので、消してから作る（#83）
   document
-    .querySelectorAll("#word-count, #typing-time, #time-limit")
+    .querySelectorAll("#word-count, #typing-time, #time-limit, #word-theme")
     .forEach((badge) => badge.remove());
   const wordCountContainer = document.createElement("div");
   wordCountContainer.id = "word-count";
@@ -418,6 +443,11 @@ function setupGameListeners() {
   timeLimitContainer.id = "time-limit";
   typingTimeContainer.after(timeLimitContainer);
   resetTypingTime();
+  // お題（#121）を、バッジの下・しりとりフィールドの上に作り、ゲームの始めに選ぶ
+  const wordThemeContainer = document.createElement("div");
+  wordThemeContainer.id = "word-theme";
+  document.getElementById("word-chain-status").before(wordThemeContainer);
+  showWordTheme(true);
   // 時間切れ（#119）になったら、NG の音を鳴らしてゲームを終える
   onTimeUp = () => {
     playNgSound();
@@ -1021,6 +1051,7 @@ function setupGameListeners() {
     }
     stopGeneratingMessage();
     resetTypingTime();
+    showWordTheme(true); // 「もういちど」のたびに、お題を選び直す（#121）
     resetScore();
     closeImageModal();
     document.getElementById("show-image-button").hidden = true;
