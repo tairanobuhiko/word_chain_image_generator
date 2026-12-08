@@ -150,9 +150,9 @@ function resetTypingTime() {
 }
 
 // 前に単語が足されてから（1 つめはスタートから）何秒たったかを返し、区切りを今に動かす。まだスタートしていなければ null
-function takeWordSeconds() {
+// now: 単語の区切りの時刻。辞書を確かめてから足すとき（#113）は、確かめる待ち時間を入れないよう、Enter を押した時刻を渡す
+function takeWordSeconds(now = Date.now()) {
   if (lastWordAt === null) return null;
-  const now = Date.now();
   const seconds = elapsedSeconds(lastWordAt, now);
   lastWordAt = now;
   return seconds;
@@ -523,18 +523,22 @@ function setupGameListeners() {
   }
 
   // 「return」キーがクリックされた場合の処理
-  // 辞書を確かめている間（#113）は、次の単語を受け付けない。続けて Enter を押しても、同じ単語が二重に足されないように
-  let isCheckingWord = false;
-  async function addPhraseAndArrow(phrase) {
-    if (isCheckingWord) return;
+  // 辞書を確かめる（#113）のはサーバーの返事を待つので、Enter で来た単語は順番待ちの列に入れ、前の単語が終わってから同じ順に確かめて足す
+  // 待っている間に次の単語の Enter を押しても、その単語を捨てず、前の単語を足したあとのしりとりで確かめる
+  let wordQueue = Promise.resolve();
+  function addPhraseAndArrow(phrase) {
+    const enteredAt = Date.now(); // 単語ごとのタイムは、Enter を押した時刻で区切る
+    wordQueue = wordQueue.then(() => submitWord(phrase, enteredAt));
+    return wordQueue;
+  }
+
+  async function submitWord(phrase, enteredAt) {
     // 入力された単語がしりとりのルールに適合しているかチェック
     if (!isValidShiritoriWord(phrase)) return;
 
     // 辞書にないことばは使えない（#113、メニューで付け外し）。しりとりの決まりのあと、「ん」で終わる確かめより先に確かめる
     if (isUnknownWordBlocked) {
-      isCheckingWord = true;
       const exists = await wordExists(phrase);
-      isCheckingWord = false;
       if (!exists) {
         playNgSound();
         showFeedback("じしょに ない ことばかも？");
@@ -566,7 +570,7 @@ function setupGameListeners() {
     phraseElement.textContent = phrase;
     phraseElement.className = "word-item";
     // その単語を何秒で打てたかを、単語の下に小さく出す（#73）
-    const wordSeconds = takeWordSeconds();
+    const wordSeconds = takeWordSeconds(enteredAt);
     if (wordSeconds !== null) {
       typedWordSeconds.push(wordSeconds); // スコアの「はやうち」に使う（#5）
       const wordTime = document.createElement("span");

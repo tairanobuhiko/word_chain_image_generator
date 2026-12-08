@@ -52,6 +52,23 @@ RSpec.describe '辞書にないことばを弾く決まり', type: :system do
     expect(page).to have_no_css('#game-over-popup', visible: true)
   end
 
+  # 辞書の返事を待っている間に次の単語の Enter を押しても、その単語が消えずに、順番どおりに確かめて足す
+  # （はじめは確かめている間の Enter を捨てていて、CI でタイムのテストが落ちて分かった）
+  it '辞書を確かめている間に次の単語で Enter を押しても、単語は消えず、順番どおりに足される' do
+    allow(WordDictionary).to receive(:include?) do
+      sleep 3 # 辞書の返事を遅くする（次の 2 語を打ち終えるより長く）
+      true
+    end
+    type_word('risu')
+    type_word('kaeru') # りす のあとなので「す」から始まらず、弾かれる
+    type_word('suika')
+    expect(page).to have_css('#word-chain-status-container .word-item', text: 'すいか', wait: 20)
+    expect(chain_words).to eq %w[りす すいか]
+    # 単語ごとのタイムは Enter を押した時刻で区切るので、辞書の返事を待った 3 秒は入らない
+    first_word_seconds = find('#word-chain-status-container .word-item', text: 'りす').find('.word-time').text.to_i
+    expect(first_word_seconds).to be < 3
+  end
+
   it 'OFF にすると、辞書にないことばも足せる。同じタブの中では読み込み直しても覚えている' do
     open_menu
     uncheck '辞書にない言葉禁止'

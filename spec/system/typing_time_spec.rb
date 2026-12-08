@@ -74,6 +74,8 @@ RSpec.describe 'タイピングのタイム', type: :system do
     type_word('suika')
     advance_seconds(2)
     press_enter
+    # 単語を足すのは、辞書を確かめたあと（#113）なので、足し終わるのを待ってから確かめる
+    expect(page).to have_css('#word-chain-status-container .word-time', count: 2)
     expect(word_times).to eq %w[2秒 5秒]
   end
 
