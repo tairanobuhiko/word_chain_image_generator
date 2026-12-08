@@ -105,3 +105,4 @@ jobs:
         bundle exec rspec spec/system/kana_mode_spec.rb
         bundle exec rspec spec/system/touch_zoom_spec.rb
         bundle exec rspec spec/models/image_style_spec.rb spec/requests/image_style_spec.rb spec/system/image_style_select_spec.rb
+        bundle exec rspec spec/models/word_dictionary_spec.rb spec/requests/words_spec.rb spec/system/unknown_word_rule_spec.rb
