@@ -80,6 +80,17 @@
           <p id="feedback-message" role="status" aria-live="polite" aria-atomic="true"></p>
         </div>
         <%= render 'finger_guide' %>
+        <%# 画風（#111）。画像生成のたびに、選んだ画風をプロンプトに足す。「おまかせ」は一覧からランダムに選ぶ
+            並びは 画風 → 残りの回数 → 画像生成ボタン（残りの回数はボタンのすぐ上のまま） %>
+        <div class="image-style-select">
+          <label for="image-style">えのふんいき</label>
+          <select id="image-style">
+            <option value="<%= ImageStyle::RANDOM_KEY %>"><%= ImageStyle::RANDOM_LABEL %></option>
+            <% ImageStyle::ALL.each do |style| %>
+              <option value="<%= style.key %>"><%= style.label %></option>
+            <% end %>
+          </select>
+        </div>
         <%# 今日あと何回作れるか（#74）。言葉は game.js で組み立てる %>
         <% if @remaining %>
           <p id="remaining-count" data-count="<%= @remaining.count %>" data-reason="<%= @remaining.reason %>" aria-live="polite"></p>

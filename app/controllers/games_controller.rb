@@ -34,18 +34,19 @@ class GamesController < ApplicationController
     translated_words = TranslationService.translate(@filtered_words.join(','))
     filename = translated_words.clone
     puts filename
+    style = ImageStyle.resolve(params[:style]) # 画風（#111）。訳した単語の後ろに足して送る
 
     # DBへ保存（生成中として先に保存し、回数に数える）
-    image_generate = reserve_generation(words, filename)
+    image_generate = reserve_generation(words, filename, style.key)
     return render_limit_error if image_generate.nil?
 
-    image_bytes, http_status, error_code = GptImageService.query(translated_words)
+    image_bytes, http_status, error_code = GptImageService.query("#{translated_words}. #{style.prompt}")
     image_generate.http_status = http_status
 
     if http_status == 200
       image_generate.image.attach(io: StringIO.new(image_bytes), filename: "#{filename}.jpg", content_type: 'image/jpeg')
       image_data = Base64.encode64(image_bytes)
-      response_body = { image: image_data, filename: }
+      response_body = { image: image_data, filename:, image_style: style.label }
     else
       response_body = { error: generate_error_message(error_code) }
     end
@@ -97,14 +98,14 @@ class GamesController < ApplicationController
 
   # 上限をもう一度確かめてから、生成中の記録を作る。上限に達していれば nil を返す
   # 同じユーザー（ゲストは全員で 1 行）の同時の依頼が上限を超えないように、ユーザーの行をロックする
-  def reserve_generation(words, prompt)
+  def reserve_generation(words, prompt, image_style)
     @generation_user.with_lock do
       @limit_reached = GenerationLimit.reached(user: @generation_user, ip_hash: @ip_hash)
       next if @limit_reached
 
       ImageGenerate.create!(user: @generation_user, word_chain: words.join(','), prompt:,
                             http_status: ImageGenerate::PROCESSING_STATUS, generate_model: GENERATE_MODEL,
-                            ip_hash: @ip_hash)
+                            ip_hash: @ip_hash, image_style:)
     end
   end
 

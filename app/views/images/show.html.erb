@@ -24,6 +24,10 @@
           </div>
         </div>
         <%= render 'shared/word_chain', word_chain: @image.word_chain, wrap: true %>
+        <%# 画風（#111）。画風の記録がない前の画像では出さない %>
+        <% if (style_label = ImageStyle.label_for(@image.image_style)) %>
+          <p class="image-style-note">えのふんいき: <%= style_label %></p>
+        <% end %>
       </div>
     </div>
   </div>
