@@ -102,6 +102,7 @@ a {
   padding-right: 25px;
   padding-bottom: 120px;
   padding-left: 25px;
+  text-align: left; /* 外側の .header__inner の真ん中寄せを引き継がず、2 行に折り返した項目も左にそろえる（#132） */
 }
 .global-navigation__list > li {
   padding-bottom: 20px;
