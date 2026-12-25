@@ -42,4 +42,18 @@ RSpec.describe 'メニューの文字のそろえと「みんなの作品展」'
     expect(page).to have_current_path(images_gallery_path)
     expect(page).to have_css('h2', text: 'みんなの作品展')
   end
+
+  it 'ギャラリー画面の見出しは、しりとりフィールドと同じ斜めのピンクの帯' do
+    visit images_gallery_path
+    style = page.evaluate_script(<<~JS)
+      (() => {
+        const s = getComputedStyle(document.querySelector('h2.gallery-title'));
+        return { background: s.backgroundColor, color: s.color, transform: s.transform, font: s.fontFamily };
+      })()
+    JS
+    expect(style['background']).to eq 'rgb(240, 158, 215)' # しりとりフィールドの帯と同じ #f09ed7
+    expect(style['color']).to eq 'rgb(255, 255, 255)'
+    expect(style['transform']).not_to eq 'none' # 斜め
+    expect(style['font']).to include 'Mochiy Pop One'
+  end
 end

@@ -567,6 +567,20 @@ input::-webkit-input-placeholder {
   text-align: center;
 }
 
+/* ギャラリー画面の見出し「みんなの作品展」（#132）。しりとりフィールドと同じ、斜めのピンクの帯にする */
+.gallery-title {
+  width: fit-content;
+  margin: 0 auto;
+  padding: 6px 48px;
+  font-family: "Mochiy Pop One", sans-serif;
+  font-size: 24px;
+  color: #ffffff;
+  background-color: #f09ed7;
+  border: 2px solid #ffb6c1;
+  transform: skew(-15deg);
+  box-shadow: 4px 4px 0 #ff69b4; /* 濃いピンクの影をずらして付け、帯を浮かせる */
+}
+
 /* フィードバックフォームのボタンスタイル */
 .feedback-form-container {
   display: flex;
